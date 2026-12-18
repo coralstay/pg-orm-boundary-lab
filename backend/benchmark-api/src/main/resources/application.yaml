@@ -1,0 +1,35 @@
+# ---
+# title: benchmark-api/application.yaml
+# description: 'jpa-first 대 schema-first-db 실측 비교 조회 전용 경량 Cloud Run Service 설정'
+# authors: [coralstay]
+# license: Apache-2.0
+# status: draft
+# created_date: '2026-12-18'
+# updated_date: '2026-12-18'
+# ---
+
+spring:
+  application:
+    name: settlebook-exp-benchmark-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/settlebook_was_batch}
+    username: ${SPRING_DATASOURCE_USERNAME:was_batch_admin}
+    password: ${SPRING_DATASOURCE_PASSWORD:was_batch_local}
+    hikari:
+      pool-name: benchmark-api-hikari
+      maximum-pool-size: 4
+      minimum-idle: 0
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

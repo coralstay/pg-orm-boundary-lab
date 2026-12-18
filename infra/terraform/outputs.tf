@@ -2,8 +2,16 @@ output "service_url" {
   value = google_cloud_run_v2_service.was_service.uri
 }
 
-output "batch_job_name" {
-  value = google_cloud_run_v2_job.was_cutoff_batch.name
+output "jpa_first_job_name" {
+  value = google_cloud_run_v2_job.batch_jpa_first.name
+}
+
+output "schema_first_db_job_name" {
+  value = google_cloud_run_v2_job.batch_schema_first_db.name
+}
+
+output "workflow_name" {
+  value = google_workflows_workflow.daily_comparison.name
 }
 
 output "scheduler_job_name" {

@@ -1,6 +1,6 @@
 # Gradle & Java
 backend/.gradle/
-backend/build/
+**/build/
 *.class
 *.jar
 !backend/gradle/wrapper/gradle-wrapper.jar

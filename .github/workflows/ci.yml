@@ -1,6 +1,6 @@
 # ---
 # title: .github/workflows/ci.yml
-# description: 'SQLFluff 원시 SQL 린트, Java 25 Spring Batch/EXPLAIN/ArchUnit/JaCoCo 검증, Terraform 비용 가드레일, source-header 및 가드 테스트 CI'
+# description: 'SQLFluff 원시 SQL 린트, 4모듈(common-contract·jpa-first·schema-first-db·benchmark-api) ArchUnit/Testcontainers/JaCoCo 검증, Terraform 비용 가드 CI'
 # authors: [coralstay]
 # license: Apache-2.0
 # status: draft
@@ -41,8 +41,8 @@ jobs:
       - name: Install SQLFluff 4.3.0
         run: python3 -m pip install --no-cache-dir sqlfluff==4.3.0
 
-      - name: Lint all raw SQL and Flyway migrations with SQLFluff
-        run: sqlfluff lint --disable-progress-bar backend/src/main/resources/sql backend/src/main/resources/db/migration
+      - name: Lint all SQL migrations and raw SQL queries with SQLFluff
+        run: sqlfluff lint --disable-progress-bar backend/jpa-first/src/main/resources/db/migration backend/schema-first-db/src/main/resources/db/migration backend/schema-first-db/src/main/resources/sql
 
       - name: Run Terraform FinOps cost guardrails
         run: python3 infra/terraform/check_cost_guardrails.py
@@ -69,7 +69,7 @@ jobs:
         with:
           cache-cleanup: on-success
 
-      - name: Run Gradle check and build bootJar
+      - name: Run Gradle check and build all 3 executable bootJars
         working-directory: backend
         run: ./gradlew check bootJar --no-daemon --stacktrace
 
@@ -79,6 +79,6 @@ jobs:
         with:
           name: backend-verification-reports
           path: |
-            backend/build/reports/tests/test
-            backend/build/reports/jacoco/test
+            backend/*/build/reports/tests/test
+            backend/*/build/reports/jacoco/test
           retention-days: 14

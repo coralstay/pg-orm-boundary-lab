@@ -78,7 +78,9 @@ class PipelineAndGuardContractTest(unittest.TestCase):
         self.assertIn("check_cost_guardrails.py", ci_text)
         self.assertIn("environment:", deploy_text)
         self.assertIn("production", deploy_text)
-        self.assertIn("settlebook-was-cutoff-batch", deploy_text)
+        self.assertIn("settlebook-batch-jpa-first", deploy_text)
+        self.assertIn("settlebook-batch-schema-first-db", deploy_text)
+        self.assertIn("settlebook-daily-comparison-workflow", deploy_text)
 
 
 if __name__ == "__main__":

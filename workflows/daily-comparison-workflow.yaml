@@ -1,0 +1,82 @@
+# ---
+# title: workflows/daily-comparison-workflow
+# description: '매일 03:00 KST Cloud Scheduler가 트리거해 jpa-first 배치와 schema-first-db 배치를 15초 냉각 간격으로 엄격 순차 실행하는 Google Cloud Workflows 정의'
+# authors: [coralstay]
+# license: Apache-2.0
+# status: draft
+# created_date: '2026-12-18'
+# updated_date: '2026-12-18'
+# ---
+
+main:
+  params: [input]
+  steps:
+    - initInput:
+        assign:
+          - safeInput: {}
+
+    - copyInputIfPresent:
+        switch:
+          - condition: ${input != null}
+            next: assignInput
+        next: init
+
+    - assignInput:
+        assign:
+          - safeInput: ${input}
+
+    - init:
+        assign:
+          - projectId: ${sys.get_env("GOOGLE_CLOUD_PROJECT_ID")}
+          - region: "asia-northeast3"
+          - workflowExecId: ${sys.get_env("GOOGLE_CLOUD_WORKFLOW_EXECUTION_ID")}
+          - runId: ${"wf-" + text.substring(workflowExecId, 0, 12)}
+          - ordersPerTenant: ${string(default(map.get(safeInput, "ordersPerTenant"), "1000"))}
+          - businessDate: ${string(default(map.get(safeInput, "businessDate"), ""))}
+          - jpaJobName: "settlebook-batch-jpa-first"
+          - schemaJobName: "settlebook-batch-schema-first-db"
+
+    - runJpaFirstBatch:
+        call: googleapis.run.v2.projects.locations.jobs.run
+        args:
+          name: ${"projects/" + projectId + "/locations/" + region + "/jobs/" + jpaJobName}
+          body:
+            overrides:
+              containerOverrides:
+                - env:
+                    - name: EXPERIMENT_RUN_ID
+                      value: ${runId}
+                    - name: EXPERIMENT_ORDERS_PER_TENANT
+                      value: ${ordersPerTenant}
+                    - name: EXPERIMENT_BUSINESS_DATE
+                      value: ${businessDate}
+        result: jpaExecution
+
+    - cooldownBetweenControls:
+        call: sys.sleep
+        args:
+          seconds: 15
+
+    - runSchemaFirstDbBatch:
+        call: googleapis.run.v2.projects.locations.jobs.run
+        args:
+          name: ${"projects/" + projectId + "/locations/" + region + "/jobs/" + schemaJobName}
+          body:
+            overrides:
+              containerOverrides:
+                - env:
+                    - name: EXPERIMENT_RUN_ID
+                      value: ${runId}
+                    - name: EXPERIMENT_ORDERS_PER_TENANT
+                      value: ${ordersPerTenant}
+                    - name: EXPERIMENT_BUSINESS_DATE
+                      value: ${businessDate}
+        result: schemaExecution
+
+    - returnComparisonMeta:
+        return:
+          experimentRunId: ${runId}
+          ordersPerTenant: ${ordersPerTenant}
+          businessDate: ${businessDate}
+          jpaFirstExecution: ${jpaExecution.metadata.name}
+          schemaFirstDbExecution: ${schemaExecution.metadata.name}

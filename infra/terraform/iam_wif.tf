@@ -32,19 +32,35 @@ resource "google_secret_manager_secret_iam_member" "runtime_secret_access" {
   member    = "serviceAccount:${google_service_account.was_runtime.email}"
 }
 
-# Dedicated least-privilege SA for Cloud Scheduler (03:00 KST) -> Cloud Run Job invocation
+# Dedicated least-privilege SA for Cloud Scheduler (03:00 KST) -> Cloud Workflows trigger
 resource "google_service_account" "scheduler_invoker" {
   account_id   = "was-batch-scheduler"
-  display_name = "Cloud Scheduler 03:00 KST Cutoff Invoker"
+  display_name = "Cloud Scheduler 03:00 KST Workflow Trigger Invoker"
   depends_on   = [google_project_service.required]
 }
 
-resource "google_cloud_run_v2_job_iam_member" "scheduler_run_job" {
-  project  = google_cloud_run_v2_job.was_cutoff_batch.project
-  location = google_cloud_run_v2_job.was_cutoff_batch.location
-  name     = google_cloud_run_v2_job.was_cutoff_batch.name
-  role     = "roles/run.invoker"
-  member   = "serviceAccount:${google_service_account.scheduler_invoker.email}"
+resource "google_project_iam_member" "scheduler_workflows_invoker" {
+  project = var.project_id
+  role    = "roles/workflows.invoker"
+  member  = "serviceAccount:${google_service_account.scheduler_invoker.email}"
+}
+
+# Dedicated least-privilege SA for Google Cloud Workflows -> sequential Cloud Run Jobs execution
+resource "google_service_account" "workflow_runner" {
+  account_id   = "was-batch-workflow-runner"
+  display_name = "Cloud Workflows Sequential Twin Batch Runner"
+  depends_on   = [google_project_service.required]
+}
+
+resource "google_project_iam_member" "workflow_runner_roles" {
+  for_each = toset([
+    "roles/run.developer",
+    "roles/logging.logWriter",
+  ])
+
+  project = var.project_id
+  role    = each.value
+  member  = "serviceAccount:${google_service_account.workflow_runner.email}"
 }
 
 # Keyless GitHub Actions OIDC Workload Identity Federation
@@ -59,6 +75,8 @@ resource "google_project_iam_member" "ci_roles" {
     "roles/artifactregistry.writer",
     "roles/run.admin",
     "roles/monitoring.viewer",
+    "roles/workflows.editor",
+    "roles/workflows.invoker",
   ])
 
   project = var.project_id
@@ -68,6 +86,12 @@ resource "google_project_iam_member" "ci_roles" {
 
 resource "google_service_account_iam_member" "ci_act_as_runtime" {
   service_account_id = google_service_account.was_runtime.name
+  role               = "roles/iam.serviceAccountUser"
+  member             = "serviceAccount:${google_service_account.ci_deployer.email}"
+}
+
+resource "google_service_account_iam_member" "ci_act_as_workflow_runner" {
+  service_account_id = google_service_account.workflow_runner.name
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${google_service_account.ci_deployer.email}"
 }

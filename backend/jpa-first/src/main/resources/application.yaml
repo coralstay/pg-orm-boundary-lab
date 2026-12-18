@@ -1,0 +1,58 @@
+# ---
+# title: jpa-first/application.yaml
+# description: '대조군 A(JPA 중심) 전용 스키마(exp_jpa_first)·Hibernate 7 배치·통계 계측·Spring Batch 6.1 설정'
+# authors: [coralstay]
+# license: Apache-2.0
+# status: draft
+# created_date: '2026-12-18'
+# updated_date: '2026-12-18'
+# ---
+
+spring:
+  application:
+    name: settlebook-exp-jpa-first
+  main:
+    web-application-type: none
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/settlebook_was_batch}
+    username: ${SPRING_DATASOURCE_USERNAME:was_batch_admin}
+    password: ${SPRING_DATASOURCE_PASSWORD:was_batch_local}
+    hikari:
+      pool-name: jpa-first-hikari
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:6}
+      minimum-idle: 1
+      connection-timeout: 10000
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    create-schemas: true
+    schemas: exp_jpa_first
+    default-schema: exp_jpa_first
+    locations: classpath:db/migration
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: exp_jpa_first
+        generate_statistics: true
+        jdbc:
+          batch_size: 50
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: never
+      table-prefix: exp_jpa_first.batch_
+
+experiment:
+  orders-per-tenant: ${EXPERIMENT_ORDERS_PER_TENANT:1000}
+  business-date: ${EXPERIMENT_BUSINESS_DATE:}
+  run-id: ${EXPERIMENT_RUN_ID:}
+  cutoff-hour-kst: ${EXPERIMENT_CUTOFF_HOUR_KST:3}
+  cutoff-timezone: ${EXPERIMENT_CUTOFF_TIMEZONE:Asia/Seoul}
+  auto-run-on-startup: ${EXPERIMENT_AUTO_RUN:true}

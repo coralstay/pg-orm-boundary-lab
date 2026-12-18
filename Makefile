@@ -15,7 +15,7 @@ hooks:
 	chmod +x .githooks/pre-commit .githooks/pre-push
 
 sql-lint:
-	~/githubs/bin/sqlfluff lint --disable-progress-bar backend/src/main/resources/sql backend/src/main/resources/db/migration
+	~/githubs/bin/sqlfluff lint --disable-progress-bar backend/jpa-first/src/main/resources/db/migration backend/schema-first-db/src/main/resources/db/migration backend/schema-first-db/src/main/resources/sql
 
 test:
 	cd backend && ./gradlew test --no-daemon

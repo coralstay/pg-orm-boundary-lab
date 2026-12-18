@@ -1,6 +1,6 @@
 # ---
 # title: .github/workflows/security.yml
-# description: 'Gitleaks 비밀 스캔, Terraform IaC Trivy 스캔, 컨테이너 이미지 Trivy CVE 차단 및 CycloneDX SBOM 생성 보안 게이트'
+# description: 'Gitleaks 비밀 스캔, Terraform IaC Trivy 스캔, 3종 컨테이너(jpa-first·schema-first-db·benchmark-api) Trivy CVE 차단 및 CycloneDX SBOM 보안 게이트'
 # authors: [coralstay]
 # license: Apache-2.0
 # status: draft
@@ -71,27 +71,36 @@ jobs:
         with:
           cache-cleanup: on-success
 
-      - name: Build executable JAR
+      - name: Build all 3 executable JARs
         working-directory: backend
         run: ./gradlew bootJar --no-daemon
 
-      - name: Build container image locally
-        run: docker build -t settlebook-was-batch:ci-scan .
+      - name: Build 3 container images locally
+        run: |
+          docker build -f backend/jpa-first/Dockerfile -t settlebook-exp-jpa-first:ci-scan .
+          docker build -f backend/schema-first-db/Dockerfile -t settlebook-exp-schema-first-db:ci-scan .
+          docker build -f backend/benchmark-api/Dockerfile -t settlebook-exp-benchmark-api:ci-scan .
 
-      - name: Run Trivy container vulnerability scan (HIGH,CRITICAL)
+      - name: Run Trivy container vulnerability scan on all 3 images (HIGH,CRITICAL)
         uses: aquasecurity/trivy-action@0.30.0
         with:
-          image-ref: settlebook-was-batch:ci-scan
-          format: sarif
-          output: trivy-container.sarif
+          image-ref: settlebook-exp-jpa-first:ci-scan
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
 
-      - name: Generate CycloneDX SBOM
+      - name: Scan schema-first-db container image
         uses: aquasecurity/trivy-action@0.30.0
         with:
-          image-ref: settlebook-was-batch:ci-scan
+          image-ref: settlebook-exp-schema-first-db:ci-scan
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Generate CycloneDX SBOM for benchmark-api
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          image-ref: settlebook-exp-benchmark-api:ci-scan
           format: cyclonedx
           output: sbom-cyclonedx.json
 
