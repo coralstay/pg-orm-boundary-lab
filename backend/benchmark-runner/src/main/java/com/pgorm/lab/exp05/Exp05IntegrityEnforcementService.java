@@ -8,9 +8,9 @@
 // updated_date: '2026-12-19'
 // ---
 // [왜] 복식부기 불변식을 애플리케이션에만 둘 때(T1)와 데이터베이스 계층 3종(T2/T3/T4)으로 강제할 때의 우회 쓰기 차단율과 커밋 지연·내부 메모리 차이를 정량 검증해야 한다.
-// [동작] T1~T4 DDL 프로비저닝, 워밍된 백엔드 기반 단일 문장 쓰기 가능 CTE UNNEST 적재 및 SECURITY DEFINER 배치 포스팅, 7종 적대적 우회 쓰기 공격(비충돌 쌍 삭제 READ COMMITTED 쓰기 스큐 포함)을 실행한다.
-// [확인] Exp03AndExp05IntegrationTest에서 T1 0/7 차단 대 T2/T3/T4 7/7(100%) 차단 및 2단계 FOR UPDATE 미적용 결함 트리거의 공격 7번 실패를 실증한다.
-// [한계] B=10,000/50,000 대규모 1패스 순열 검정과 pg_log_backend_memory_contexts(B=10 auto_explain)은 1계층 Linux VM에서 실행한다.
+// [동작] T1~T4 DDL 프로비저닝, 단일 문장 쓰기 가능 CTE UNNEST 적재 및 SECURITY DEFINER 배치 포스팅, 7종 직접 DML 우회 쓰기 공격(비충돌 쌍 삭제 READ COMMITTED 쓰기 스큐 포함)을 실행한다.
+// [확인] Exp03AndExp05IntegrationTest에서 T1 0/7 차단 대 T2/T3/T4 7/7(100%) 차단을 0계층 소규모 스모크로 검증한다(결함 트리거 음성 대조군·T0·T1 앱 검증은 미구현).
+// [한계] 비용 중단으로 1계층 실측 미실행; T0-NO-DB-CHECK·결함 트리거 음성 대조군·pg_log_backend_memory_contexts(10k/50k)·B=10 auto_explain·V5 예열 절차는 미구현(미검증).
 
 package com.pgorm.lab.exp05;
 

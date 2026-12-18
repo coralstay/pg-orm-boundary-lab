@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # ---
 # title: scripts/run_tier1_campaign
-# description: 'V5 1계층 전용 Linux 벤치마크 오케스트레이터: 윌리엄스 균형 블록, 2패스 대칭 계측, 호스트 veth tc netem, /proc/<pid>/net/dev 및 cgroups v2 수집, XFS reflink 콜드 게이트'
+# description: 'V5 1계층 전용 Linux 벤치마크 오케스트레이터 스텁 및 계측·네트워크·콜드 게이트 헬퍼(비용 중단 · 핵심 실행 루프 미구현)'
 # authors: [coralstay]
 # license: Apache-2.0
 # status: draft
 # created_date: '2026-12-18'
 # updated_date: '2026-12-19'
 # ---
-# [왜] 6개 직교 실험(EXP-01~EXP-06)을 실행 순서 편향·이중 버퍼링·컨테이너 이미지 오염·계측 비대칭 없이 단일 표준 절차로 자동 실행해야 한다.
-# [동작] 전용 Docker 브리지(172.28.0.0/24)에서 PostgreSQL 18과 통합 benchmark-runner를 물리 코어 격리 상태로 구동하고, 호스트 veth tc netem·/proc/<pid>/net/dev·cgroups v2 cpu.stat/io.stat·vmtouch 콜드 게이트를 계측해 JSONL과 통계 요약으로 출력한다.
-# [확인] scripts/test_pipeline_and_guards.py에서 veth tc 명령 생성·/proc/net/dev 파싱·콜드 게이트 검증 로직을 단위 테스트한다.
-# [한계] 실제 1계층 실행은 전용 Linux 호스트(베어메탈 또는 GCE c2-standard-16)가 필요하며 macOS 개발 장비에서는 0계층 로컬 스모크를 사용한다.
+# [왜] 6개 직교 실험(EXP-01~EXP-06)을 실행 순서 편향·이중 버퍼링·계측 비대칭 없이 실행하기 위한 1계층 오케스트레이터 골격과 파서 헬퍼를 분리 보관한다.
+# [동작] 현재 main()은 campaign_manifest.json 기록과 :benchmark-runner:bootJar 빌드만 수행하는 스텁이며, veth tc 명령·/proc/net/dev·cgroup io.stat·콜드 게이트 헬퍼 5종만 독립 정의한다.
+# [확인] scripts/test_pipeline_and_guards.py에서 독립 헬퍼 5종의 문자열·파싱 단위 테스트만 검증한다.
+# [한계] 비용 중단으로 1계층 미실행; F=12 윌리엄스 루프·도커/PostgreSQL 코어 격리·2패스 계측·XFS reflink·JSONL 출력·analyze_experiment 연동은 미구현(미검증).
 """V5 1계층 전용 Linux 벤치마크 캠페인 오케스트레이터."""
 
 from __future__ import annotations

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # ---
 # title: infra/scripts/launch_ephemeral_bench_vm
-# description: 'V5 1계층 임시 Google Compute Engine Linux 가상 머신(c2-standard-16, 2x375 GiB Local NVMe SSD, max-run-duration=7200s DELETE, 자가 삭제, 호스트 veth tc netem) 순차 실행 오케스트레이터'
+# description: 'V5 1계층 임시 Google Compute Engine 가상 머신 단일 실행기(클라우드 비용 중단으로 미실행 · 기동 스크립트 잔여 버그 미수정)'
 # authors: [coralstay]
 # license: Apache-2.0
 # status: draft
 # created_date: '2026-12-18'
 # updated_date: '2026-12-19'
 # ---
-# [왜] 상시 과금 Cloud SQL(db-f1-micro)은 월 과금이 발생하고 공유 코어 버스트 잡음으로 과학적 벤치마크에 부적합하므로, 필요 시점에만 격리된 임시 Linux 가상 머신을 기동하고 완료·장애 시 좀비 디스크 없이 즉시 삭제해야 한다.
-# [동작] C2_CPUS >= 16 할당량 사전 확인 후, c2-standard-16(--threads-per-core=1, 2x375 GiB Local NVMe SSD, max-run-duration=7200s, instance-termination-action=DELETE, boot auto-delete)을 1대씩 순차 기동하고, 결과 번들을 90일 자동 만료 GCS 버킷에 업로드한 뒤 gcloud compute instances delete로 자가 삭제한다.
-# [확인] scripts/test_pipeline_and_guards.py 단위 테스트 및 --dry-run 플래그로 명령 구성을 검증한다.
-# [한계] 실제 1계층 클라우드 캠페인 실행은 사용자 승인 하에 수동 호출하며(~$0.95/시간, 1캠페인 ~$2.50), macOS 개발 환경은 0계층 로컬 스모크를 사용한다.
+# [왜] 상시 과금 Cloud SQL 대신 필요 시점에만 임시 Linux 가상 머신을 기동하고 자가 삭제하는 명령 생성기를 설계했으나, 클라우드 비용 부담으로 1계층 실행을 중단했다.
+# [동작] 단일 --suite(vm1/vm2/vm3) 대상 gcloud compute instances create 명령과 부팅 스크립트 문자열을 생성하며, --dry-run으로만 안전하게 확인할 수 있다.
+# [확인] scripts/test_pipeline_and_guards.py 단위 테스트에서 명령 플래그 문자열만 정적 검증한다(실제 GCE 기동 미검증).
+# [한계] 비용 중단으로 단 1회도 실기동하지 않았음; 부팅 스크립트에 /mnt/nvme 마운트 덮어쓰기 및 Ubuntu 24.04 openjdk-25-jdk-headless 설치 실패 버그가 남아 있어 수정 전 실기동 불가(미검증).
 """V5 1계층 자가 삭제 임시 벤치마크 가상 머신 실행기."""
 
 from __future__ import annotations
