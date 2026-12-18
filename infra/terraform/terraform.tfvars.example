@@ -1,0 +1,6 @@
+project_id            = "settlebook-was-batch-coralstay"
+region                = "asia-northeast3"
+github_repository     = "coralstay/pg-orm-boundary-lab"
+billing_account_id    = ""
+monthly_budget_amount = 20000
+budget_currency       = "KRW"

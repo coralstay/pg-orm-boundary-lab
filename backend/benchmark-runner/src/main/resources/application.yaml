@@ -1,0 +1,57 @@
+# ---
+# title: benchmark-runner/application.yaml
+# description: '통합 V5 벤치마크 실행기 기본 설정 (plain-jdbc 경량 프로필 및 spring-jpa 프로필 지원, 1패스 무간섭 기본값)'
+# authors: [coralstay]
+# license: Apache-2.0
+# status: draft
+# created_date: '2026-12-18'
+# updated_date: '2026-12-19'
+# ---
+
+spring:
+  application:
+    name: pg-orm-boundary-runner
+  main:
+    web-application-type: none
+  threads:
+    virtual:
+      enabled: false
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pg_orm_lab?reWriteBatchedInserts=true&binaryTransfer=true&prepareThreshold=5}
+    username: ${SPRING_DATASOURCE_USERNAME:was_batch_app}
+    password: ${SPRING_DATASOURCE_PASSWORD:was_batch_local}
+    hikari:
+      pool-name: bench-runner-hikari
+      auto-commit: false
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:8}
+      minimum-idle: 2
+      connection-timeout: 15000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        generate_statistics: false
+        connection:
+          provider_disables_autocommit: true
+        jdbc:
+          batch_size: 1024
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
+        id:
+          optimizer:
+            pooled:
+              preferred: pooled-lo
+        cache:
+          use_second_level_cache: false
+          use_query_cache: false
+
+bench:
+  auto-run: ${BENCH_AUTO_RUN:false}
+  experiment: ${BENCH_EXPERIMENT:SMOKE}
+  treatment: ${BENCH_TREATMENT:ALL}
+  block: ${BENCH_BLOCK:1}
+  phase: ${BENCH_PHASE:DEV_SMOKE_ONLY}
+  out-jsonl: ${BENCH_OUT_JSONL:/tmp/pg_orm_bench.jsonl}

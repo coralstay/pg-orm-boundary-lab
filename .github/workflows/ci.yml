@@ -1,0 +1,87 @@
+# ---
+# title: .github/workflows/ci.yml
+# description: 'SQLFluff 원시 SQL 린트, V5 통계 추론 엔진·가드 테스트, 6축 통합 benchmark-runner(Java 25 + PostgreSQL 18 Testcontainers + JaCoCo) CI'
+# authors: [coralstay]
+# license: Apache-2.0
+# status: draft
+# created_date: '2026-12-18'
+# updated_date: '2026-12-19'
+# ---
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sql-and-guards:
+    name: SQLFluff Raw SQL Lint & Pipeline Guards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install SQLFluff 4.3.0
+        run: python3 -m pip install --no-cache-dir sqlfluff==4.3.0
+
+      - name: Lint all SQL queries with SQLFluff
+        run: sqlfluff lint --disable-progress-bar backend/benchmark-runner/src/main/resources/sql
+
+      - name: Run V5 zero-standing-cost Terraform & VM safety guardrails
+        run: python3 infra/terraform/check_cost_guardrails.py
+
+      - name: Run V5 statistical engine unit tests
+        run: python3 -m unittest discover -s analysis -p "test_*.py" -v
+
+      - name: Run pipeline and Model C guard unit tests
+        run: python3 -m unittest discover -s scripts -p "test_*.py" -v
+
+  backend-java25-batch:
+    name: Backend (Java 25, Spring Batch 6.1, Raw SQL EXPLAIN, ArchUnit, JaCoCo)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-cleanup: on-success
+
+      - name: Run full 6-axis PostgreSQL 18 Tier-0 verification suite and build runner bootJar
+        working-directory: backend
+        run: ./gradlew check bootJar --no-daemon --stacktrace
+
+      - name: Upload JUnit and JaCoCo reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-verification-reports
+          path: |
+            backend/*/build/reports/tests/test
+            backend/*/build/reports/jacoco/test
+          retention-days: 14
