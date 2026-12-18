@@ -8,9 +8,9 @@
 // updated_date: '2026-12-19'
 // ---
 // [왜] 테이블 소유자·BYPASSRLS로 RLS가 무력화되는 실수, 개방 실패(IS NULL OR) 반패턴의 보안·플래너 결함, auto-commit=false에서 RESET이 롤백되는 풀 오염 버그를 모두 검증해야 한다.
-// [동작] was_ledger_owner 소유 5테이블과 비소유자 NOBYPASSRLS was_batch_app을 격리하고 T1~T4 정책·1-RTT 래퍼·6종 유출 시나리오·ROLLBACK->RESET->COMMIT 풀 리셋 프록시를 실행한다.
-// [확인] Exp04AndExp06IntegrationTest에서 핵심 5종 유출 0건과 6번째 풀 오염(리셋 OFF 유출 대 리셋 ON 0건 차단)을 전수 검증한다.
-// [한계] 호스트 veth tc netem 2.0ms 네트워크 왕복 지연 스윕은 1계층 Linux 오케스트레이터가 수행한다.
+// [동작] was_ledger_owner 소유 5테이블과 비소유자 NOBYPASSRLS was_batch_app을 격리하고 T1~T4 정책·단일 테이블 1-RTT 스텁·부분 유출 시나리오·ROLLBACK->RESET->COMMIT 풀 리셋 프록시를 실행한다.
+// [확인] Exp04AndExp06IntegrationTest에서 0계층 부분 스모크(비소유자 확인, 교차 테넌트 INSERT 42501 차단, T4 빈 설정 유출, 수동 롤백 풀 리셋)를 검증한다.
+// [한계] 4자 대사 1-RTT/2-RTT 비교, reconcile_4way_policy_only.sql 실행, 5번째 유출 시나리오, 실제 HikariCP·SQLSTATE 25P02 복구, 호스트 veth tc netem 2.0ms 스윕은 미구현·미검증.
 
 package com.pgorm.lab.exp06;
 
