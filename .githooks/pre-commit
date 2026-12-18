@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+# ---
+# title: .githooks/pre-commit
+# description: '커밋 직전 source-header 헤더·4절 검사와 스테이지된 .sql 파일의 SQLFluff 린트를 강제하는 git pre-commit 훅'
+# authors: [coralstay]
+# license: Apache-2.0
+# status: draft
+# created_date: '2026-12-18'
+# updated_date: '2026-12-18'
+# ---
+# [왜] YAML 헤더·4절 누락 파일이나 SQLFluff 규칙 위반 원시 SQL이 커밋 이력에 유입되지 않도록 커밋 직전에 차단해야 한다.
+# [동작] source-header fix/lint --staged --strict를 실행하고, 스테이지된 .sql 파일이 있으면 ~/githubs/bin/sqlfluff로 린트한다(fail-closed).
+# [확인] scripts/test_pipeline_and_guards.py 및 make hooks 활성화 후 git commit으로 검증한다.
+# [한계] --no-verify 우회는 .agents/hooks.json과 GitHub Actions ci.yml이 이중 보완한다.
+"""source-header 및 SQLFluff 검사를 강제하는 git pre-commit 훅."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+SOURCE_HEADER_FALLBACK = Path.home() / "githubs" / "bin" / "source-header"
+SQLFLUFF_FALLBACK = Path.home() / "githubs" / "bin" / "sqlfluff"
+
+
+def find_bin(env_var: str, name: str, fallback: Path) -> str | None:
+    override = os.environ.get(env_var)
+    if override:
+        return override if Path(override).exists() else None
+    found = shutil.which(name)
+    if found:
+        return found
+    if fallback.exists():
+        return str(fallback)
+    return None
+
+
+def staged_sql_files() -> list[str]:
+    proc = subprocess.run(
+        ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        return []
+    return [line.strip() for line in proc.stdout.splitlines() if line.strip().endswith(".sql")]
+
+
+def main() -> int:
+    source_header = find_bin("SOURCE_HEADER_BIN", "source-header", SOURCE_HEADER_FALLBACK)
+    if source_header is None:
+        sys.stderr.write("pre-commit: source-header 를 찾지 못해 커밋을 막습니다.\n")
+        return 1
+    for step in (["fix", "--staged"], ["lint", "--staged", "--strict"]):
+        code = subprocess.call([source_header, *step])
+        if code != 0:
+            return code
+
+    sql_files = staged_sql_files()
+    if sql_files:
+        sqlfluff = find_bin("SQLFLUFF_BIN", "sqlfluff", SQLFLUFF_FALLBACK)
+        if sqlfluff is None:
+            sys.stderr.write("pre-commit: sqlfluff 를 찾지 못해 원시 SQL 커밋을 막습니다.\n")
+            return 1
+        code = subprocess.call([sqlfluff, "lint", "--disable-progress-bar", *sql_files])
+        if code != 0:
+            return code
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

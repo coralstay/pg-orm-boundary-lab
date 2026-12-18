@@ -1,0 +1,20 @@
+# ---
+# title: .gitleaks.toml
+# description: 'settlebook-was-batch 비밀 스캔 규칙(테스트 픽스처 및 SQLFluff 설정 예외)'
+# authors: [coralstay]
+# license: Apache-2.0
+# status: draft
+# created_date: '2026-12-18'
+# updated_date: '2026-12-18'
+# ---
+title = "settlebook-was-batch Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow test fixtures and placeholder SQLFluff config"
+paths = [
+  '''^\.sqlfluff$''',
+  '''^backend/src/test/.*$''',
+]

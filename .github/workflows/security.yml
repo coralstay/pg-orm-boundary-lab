@@ -1,0 +1,103 @@
+# ---
+# title: .github/workflows/security.yml
+# description: 'Gitleaks 비밀 스캔, Terraform IaC Trivy 스캔, 컨테이너 이미지 Trivy CVE 차단 및 CycloneDX SBOM 생성 보안 게이트'
+# authors: [coralstay]
+# license: Apache-2.0
+# status: draft
+# created_date: '2026-12-18'
+# updated_date: '2026-12-18'
+# ---
+
+name: Security
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-and-iac-scan:
+    name: Gitleaks Secret Scan & Trivy IaC Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks full history scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+      - name: Run Trivy Terraform misconfiguration scan
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          scan-type: config
+          scan-ref: infra/terraform
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+  container-cve-and-sbom:
+    name: Container CVE Gate & CycloneDX SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-cleanup: on-success
+
+      - name: Build executable JAR
+        working-directory: backend
+        run: ./gradlew bootJar --no-daemon
+
+      - name: Build container image locally
+        run: docker build -t settlebook-was-batch:ci-scan .
+
+      - name: Run Trivy container vulnerability scan (HIGH,CRITICAL)
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          image-ref: settlebook-was-batch:ci-scan
+          format: sarif
+          output: trivy-container.sarif
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Generate CycloneDX SBOM
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          image-ref: settlebook-was-batch:ci-scan
+          format: cyclonedx
+          output: sbom-cyclonedx.json
+
+      - name: Upload CycloneDX SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: container-sbom-cyclonedx
+          path: sbom-cyclonedx.json
+          retention-days: 30

@@ -1,0 +1,5 @@
+project_id         = "settlebook-was-batch-coralstay"
+region             = "asia-northeast3"
+github_repository  = "coralstay/settlebook-was-batch"
+billing_account_id = "000000-000000-000000"
+db_tier            = "db-f1-micro"

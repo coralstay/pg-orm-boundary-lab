@@ -1,0 +1,29 @@
+# Gradle & Java
+backend/.gradle/
+backend/build/
+*.class
+*.jar
+!backend/gradle/wrapper/gradle-wrapper.jar
+
+# Terraform & Secrets
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Backups, Python & OS
+__pycache__/
+*.pyc
+*.pyo
+*.bak
+.DS_Store
+.idea/
+*.iml

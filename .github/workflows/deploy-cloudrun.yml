@@ -1,0 +1,149 @@
+# ---
+# title: .github/workflows/deploy-cloudrun.yml
+# description: '단일 불변 이미지를 빌드해 Cloud Run Service(web)와 Cloud Run Job(03:00 KST batch)에 수동 배포하는 워크플로(production 사람 승인 경계)'
+# authors: [coralstay]
+# license: Apache-2.0
+# status: draft
+# created_date: '2026-12-18'
+# updated_date: '2026-12-18'
+# ---
+
+name: Deploy Cloud Run (Service + 03:00 KST Batch Job)
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_env:
+        description: "Target environment: dev (0% public preview) or prod (production approval gate)"
+        required: true
+        default: dev
+        type: choice
+        options:
+          - dev
+          - prod
+      execute_batch_after_deploy:
+        description: "Run one verification execution of settlebook-was-cutoff-batch after deploy"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build-and-push:
+    name: Build & Push Immutable Image (linux/amd64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      image_digest: ${{ steps.push.outputs.image_digest }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud via Workload Identity Federation
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-cleanup: on-success
+
+      - name: Run full verification and build bootJar
+        working-directory: backend
+        run: ./gradlew check bootJar --no-daemon
+
+      - name: Configure Artifact Registry Docker auth
+        run: gcloud auth configure-docker asia-northeast3-docker.pkg.dev --quiet
+
+      - name: Build and push immutable image
+        id: push
+        env:
+          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+        run: |
+          IMAGE="asia-northeast3-docker.pkg.dev/${PROJECT_ID}/settlebook-was-batch/was-batch:${GITHUB_SHA::12}"
+          docker build -t "${IMAGE}" .
+          docker push "${IMAGE}"
+          DIGEST=$(gcloud artifacts docker images describe "${IMAGE}" --format='value(image_summary.fully_qualified_digest)')
+          echo "image_digest=${DIGEST}" >> "$GITHUB_OUTPUT"
+
+  deploy-dev:
+    name: Deploy Dev Preview (0% Public Traffic)
+    needs: build-and-push
+    if: ${{ inputs.deploy_env == 'dev' }}
+    runs-on: ubuntu-latest
+    environment: development
+    steps:
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy tagged dev revision (0% traffic)
+        env:
+          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          IMAGE_DIGEST: ${{ needs.build-and-push.outputs.image_digest }}
+        run: |
+          gcloud run deploy settlebook-was-service \
+            --project="${PROJECT_ID}" \
+            --region=asia-northeast3 \
+            --image="${IMAGE_DIGEST}" \
+            --no-traffic \
+            --tag=dev
+
+  deploy-prod:
+    name: Deploy Production (Service + 03:00 KST Batch Job — Human Approval Gate)
+    needs: build-and-push
+    if: ${{ inputs.deploy_env == 'prod' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy Cloud Run Service and Cloud Run Job
+        env:
+          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          IMAGE_DIGEST: ${{ needs.build-and-push.outputs.image_digest }}
+        run: |
+          gcloud run deploy settlebook-was-service \
+            --project="${PROJECT_ID}" \
+            --region=asia-northeast3 \
+            --image="${IMAGE_DIGEST}"
+          gcloud run jobs update settlebook-was-cutoff-batch \
+            --project="${PROJECT_ID}" \
+            --region=asia-northeast3 \
+            --image="${IMAGE_DIGEST}"
+
+      - name: Optional verification execution of 03:00 KST batch job
+        if: ${{ inputs.execute_batch_after_deploy == true }}
+        env:
+          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+        run: |
+          gcloud run jobs execute settlebook-was-cutoff-batch \
+            --project="${PROJECT_ID}" \
+            --region=asia-northeast3 \
+            --wait

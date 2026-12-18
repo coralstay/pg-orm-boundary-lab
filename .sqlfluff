@@ -1,0 +1,69 @@
+[sqlfluff]
+dialect = postgres
+templater = placeholder
+max_line_length = 120
+exclude_rules = LT05
+
+[sqlfluff:templater:placeholder]
+param_style = colon
+tenantId = '00000000-0000-0000-0000-000000000001'
+businessDate = '2026-12-17'
+lastId = '00000000-0000-0000-0000-000000000000'
+pageSize = 500
+runId = '00000000-0000-0000-0000-000000000001'
+cutoffVersion = '03:00-KST'
+strategyName = 'hash-memory'
+status = 'MATCHED'
+orderCount = 0
+platformTotalKrw = 0
+ledgerTotalKrw = 0
+voucherTotalKrw = 0
+pgTotalKrw = 0
+discrepancyKrw = 0
+discrepancyCount = 0
+dbQueryCount = 0
+wasComputeMs = 0
+executedAt = '2026-12-18T03:00:00Z'
+id = '00000000-0000-0000-0000-000000000001'
+orderId = '00000000-0000-0000-0000-000000000001'
+externalOrderId = 'ORD-001'
+discrepancyType = 'AMOUNT_MISMATCH'
+expectedKrw = 10000
+actualKrw = 9000
+diffKrw = 1000
+detail = 'demo'
+code = 'CHICKEN_KING'
+tenantName = 'Chicken King'
+platformCode = 'BAEMIN'
+netPaymentKrw = 10000
+orderStatus = 'COMPLETED'
+createdAt = '2026-12-17T12:00:00Z'
+entryType = 'ORIGINAL'
+netLedgerKrw = 10000
+postedAt = '2026-12-17T12:00:00Z'
+voucherStatus = 'SENT'
+amountKrw = 10000
+sentAt = '2026-12-17T12:05:00Z'
+pgProvider = 'TOSS_PG'
+payoutKrw = 10000
+settledAt = '2026-12-17T18:00:00Z'
+limitCount = 50
+
+[sqlfluff:indentation]
+indent_unit = space
+tab_space_size = 4
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.types]
+extended_capitalisation_policy = upper
