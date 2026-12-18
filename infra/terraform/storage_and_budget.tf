@@ -1,4 +1,4 @@
-# 90-day auto-expiring benchmark artifact archive ($0.00/mo free tier under 5 GiB)
+# 90-day auto-expiring benchmark artifact archive (NOTE: GCS Always Free 5 GiB applies only to US regions, NOT asia-northeast3; unused while Tier-1 is stopped)
 resource "google_storage_bucket" "bench_results" {
   name                        = "${var.project_id}-bench-results"
   location                    = var.region
