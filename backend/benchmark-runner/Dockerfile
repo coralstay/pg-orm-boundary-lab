@@ -1,7 +1,10 @@
 # syntax=docker/dockerfile:1.7
 FROM eclipse-temurin:25-jre-noble
 
-RUN groupadd --gid 10001 appuser \
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10001 appuser \
     && useradd --uid 10001 --gid 10001 --shell /usr/sbin/nologin --create-home appuser
 
 WORKDIR /app
