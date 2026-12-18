@@ -1,68 +1,43 @@
 variable "project_id" {
-  description = "Dedicated GCP project ID for settlebook-was-batch (WAS-Compute offloading architecture)"
+  description = "Dedicated Google Cloud Platform project ID for pg-orm-boundary-lab"
   type        = string
   default     = "settlebook-was-batch-coralstay"
 }
 
 variable "region" {
-  description = "GCP region (Seoul)"
+  description = "Google Cloud Platform region (Seoul)"
   type        = string
   default     = "asia-northeast3"
 }
 
 variable "github_repository" {
-  description = "GitHub repository allowed to deploy via keyless OIDC"
+  description = "GitHub repository permitted to authenticate via keyless OIDC"
   type        = string
-  default     = "coralstay/settlebook-was-batch"
+  default     = "coralstay/pg-orm-boundary-lab"
 }
 
 variable "billing_account_id" {
-  description = "GCP billing account ID for monthly budget guardrails"
+  description = "Optional Google Cloud Billing account ID for monthly budget guardrails"
   type        = string
   default     = ""
 }
 
 variable "monthly_budget_amount" {
-  description = "Monthly net budget guard in KRW"
+  description = "Monthly net budget guard in KRW (<= $15 USD equivalent)"
   type        = number
-  default     = 25000
+  default     = 20000
 }
 
 variable "budget_currency" {
-  description = "Currency for billing budget alert"
+  description = "Currency code for billing budget alert"
   type        = string
   default     = "KRW"
 }
 
-variable "db_tier" {
-  description = "Minimal Cloud SQL tier proving WAS-Compute offloading keeps DB at smallest footprint"
-  type        = string
-  default     = "db-f1-micro"
-}
-
-variable "cloud_run_max_instances" {
-  description = "Maximum Cloud Run service scale-out instances"
-  type        = number
-  default     = 4
-}
-
-variable "service_image" {
-  description = "Initial bootstrap image for Cloud Run service (real image deployed via CI/CD digest)"
-  type        = string
-  default     = "us-docker.pkg.dev/cloudrun/container/hello"
-}
-
-variable "job_image" {
-  description = "Initial bootstrap image for Cloud Run 03:00 KST cutoff batch job"
-  type        = string
-  default     = "us-docker.pkg.dev/cloudrun/container/hello"
-}
-
 locals {
   common_labels = {
-    service     = "settlebook-was-batch"
-    environment = "prod"
+    service     = "pg-orm-boundary-lab"
+    environment = "bench"
     managed_by  = "terraform"
-    arch_mode   = "was-compute-offload"
   }
 }

@@ -1,66 +1,76 @@
 ---
 title: README
-description: '동일 통제 변인 위에서 순수 JPA 중심(jpa-first) 대 순수 스키마 우선 데이터베이스(schema-first-db)를 공정 비교하는 매일 03:00 KST Cloud Workflows 정산 배치 실험실'
+description: 'coralstay/pg-orm-boundary-lab — PostgreSQL 18과 Hibernate 7 / Spring Data Jakarta Persistence API 6대 아키텍처 경계 통제 실험실 (V5)'
 authors: [coralstay]
 license: Apache-2.0
 status: draft
 created_date: '2026-12-18'
-updated_date: '2026-12-18'
+updated_date: '2026-12-19'
 ---
 
-# settlebook-was-batch (JPA-First vs Schema-First DB 통제 변인 대조 실험실)
+# pg-orm-boundary-lab
 
-이 저장소는 **나머지 기술 스택·하드웨어·데이터셋·배치 프레임워크를 100% 동일하게 고정(통제 변인)** 하고, 오직 **단일 독립 변인(`Spring Data JPA + Hibernate 7 중심` vs `PostgreSQL 18 스키마 우선 DDL + 원시 SQL(SQLFluff) 중심`)** 만을 정면 비교·계측하기 위한 대조 실험 플랫폼입니다.
+> **`Java 25` + `Spring Boot 4.2` + `Hibernate 7` + `PostgreSQL 18` 환경에서 영속성·데이터베이스 6대 아키텍처 경계를 단일 독립 변인으로 분리·반증하는 통제 실험실 (`V5`)**
 
-동반 종합 서비스 저장소인 [`coralstay/settlebook`](https://github.com/coralstay/settlebook) (도메인 주도 설계 + JPA + jOOQ 하이브리드 플랫폼)과 물리 분리되어 있으며, 프론트엔드·인증·메시징 같은 혼란 변인을 `0%`로 제거했습니다.
+기존의 모호한 이분법(`JPA-First` 대 `Schema-First DB`)을 폐기하고, 24개 전문 에이전트 4라운드 적대적 재검증 루프를 거쳐 **허수아비 배제·대칭 계측·단일 공식 순열 통계·`$0.00/월` 상시 비용** 기준으로 재구축한 실험 저장소입니다. (상세 근거: [ADR-0001](docs/adr/0001-six-axis-persistence-boundary-design.md))
 
-## 1. 통제 변인 vs 단일 독립 변인
+---
 
-| 구분 | 대조군 A: `backend/jpa-first` | 대조군 B: `backend/schema-first-db` |
-| :--- | :--- | :--- |
-| **통제 변인 (100% 동일)** | `Java 25`, `Spring Boot 4.2.0`, `Spring Batch 6.1.0`, `Cloud Run Job (1 vCPU / 1 GiB)`, 동일 `Cloud SQL PostgreSQL 18 (db-f1-micro)`, 동일 결정론적 4자 정산 데이터셋 (`DeterministicDatasetSpec`), 단일 스레드 순차 실행 | 왼쪽과 100% 동일 |
-| **유일한 독립 변인** | **순수 `Spring Data JPA + Hibernate 7`** (`@Entity` 연관관계 · 영속성 컨텍스트 · 더티 체킹 · `Persistable` 배치 `batch_size=50` · 자바 객체 그래프 4자 대사, 평면 테이블, 파티션·트리거·행 수준 보안·원시 SQL·jOOQ **0건**) | **순수 `PostgreSQL 18` 스키마 우선 + 원시 `.sql`(`SQLFluff`) + `Spring JdbcClient`** (월별 `RANGE` 파티션 · `CHECK` 제약 · `COMMIT` 지연 복식부기 대차균형 제약 트리거 · 행 수준 보안 · 커버링 복합 색인 · 단일 패스 `CTE` 집합 대사, JPA·Hibernate·jOOQ **0건**) |
-| **격리 스키마** | `exp_jpa_first` | `exp_schema_first` |
-| **ArchUnit 강제** | `org.jooq..`, `org.springframework.jdbc..` 의존 **0건** | `jakarta.persistence..`, `org.hibernate..`, `org.springframework.data.jpa..`, `org.jooq..` 의존 **0건** |
+## 1. 6개 직교 단일 변인 실험 (`EXP-01` ~ `EXP-06`)
 
-## 2. 서버리스 자동화 아키텍처 (Google Cloud Workflows + 서버리스 GitOps-Lite)
+| 실험 | 독립 변인 (1축 통제) | 비교 처리군 (양측 허수아비 배제) | 핵심 검증 게이트 |
+| --- | --- | --- | --- |
+| **`EXP-01`** | **4자 정산 대사 연산 배치** (`Compute Placement`) | `T1` DB 단일 패스 CTE 푸시다운 · `T2` 앱 해시 조인 · `T3` 1커넥션 8-포털 V3 스트리밍 병합 조인 | 8종 불일치 1원/1건 동등성, `T2`/`T3` `Sort` 노드 0개, 5테이블 `Index-Only Scan` |
+| **`EXP-02`** | **통제된 연산 배치 하 데이터 접근 추상화** (`Data-Access Abstraction`) | **계층 A (앱 풀링)**: `A1` 읽기 전용 전체 엔티티 → `A2` 좁은 커버링 엔티티 → `A3` `Spring Data JPQL record` DTO → `A4` `JdbcClient`<br>**계층 B (DB 푸시다운)**: `B1` `Hibernate 7` 명시적 `addScalar` 네이티브 DTO vs `B2` 동일 `.sql` `JdbcClient` | `A2~A4` 및 `B1~B2` 동일 `PostgreSQL` 실행 계획, `B1` vs `B2` `±8%` `TOST` 동등성 |
+| **`EXP-03`** | **대량 정산 원장·주문 적재 쓰기 프로토콜** (`Bulk Ingestion Write Protocol`) | `T1` 언래핑 `Session.persist` 1,024청크 · `T2` `inStatelessTransaction(insertMultiple)` · `T3` `JDBC` 배치(+ `no-rewrite` 절제) · `T4` `UNNEST` · `T5a` `CopyManager CSV` + 8바이트 `BIGINT` PK 절제 | 5테이블 행 수·금액 체크섬 100% 일치, `TRUNCATE ... CONTINUE IDENTITY` 안전성 |
+| **`EXP-04`** | **다년 이력 물리 저장소 x 인덱스 2x2 요인** (`Physical Storage x Indexing`) | 평면(`A0`) 대 월별 `RANGE` 파티셔닝(`A1`, `m01..m26`) × 기본 B-트리(`B0`) 대 커버링 `INCLUDE` 인덱스(`B1`) | `W1` 30일 마감 · `W2` 비프루닝 조회 · `W3` `UUIDv4` 스래싱 · `W4` `DETACH CONCURRENTLY + DROP` |
+| **`EXP-05`** | **복식부기 원장 무결성 강제 경계** (`Double-Entry Integrity Enforcement`) | `T1` `CHECK`+앱 검증 · `T2` 행 지연 트리거 · `T3` 6개 단일 이벤트 문장 전이 트리거 · `T4` `SECURITY DEFINER` 원자적 포스팅 함수 | **7종 적대적 우회 공격** (`T1` 0% vs `T2~T4` 100% 차단), 2단계 `FOR UPDATE` 동시 쓰기 스큐 방어 |
+| **`EXP-06`** | **다중 테넌트 행 수준 보안 격리 및 비용** (`Multi-Tenant FORCE RLS`) | 비소유자 `NOBYPASSRLS` 하 `T1` `WHERE` 단독 · `T2` 폐쇄 실패 `InitPlan FORCE RLS + WHERE` · `T3` 정책 단독 · `T4` 개방 실패 `IS NULL OR` | **핵심 5종 유출 0건** + **6번째 커넥션 풀 오염** `ROLLBACK -> RESET -> COMMIT` 차단 |
+
+---
+
+## 2. 저장소 구조
 
 ```text
-[Cloud Scheduler: 매일 03:00 KST (0 3 * * *, Asia/Seoul, $0/월)]
-   │ OAuth POST
-   ▼
-[Google Cloud Workflows: settlebook-daily-comparison-workflow ($0/월)]
-   ├─ 1단계: settlebook-batch-jpa-first (1 vCPU / 1 GiB) 실행 및 완료 대기
-   ├─ 2단계: 15초 냉각 대기 (DB 중앙처리장치·버퍼 간섭 0% 격리)
-   └─ 3단계: settlebook-batch-schema-first-db (1 vCPU / 1 GiB) 실행 및 완료 대기
-             │
-             ▼ (공통 계측 테이블 public.experiment_benchmark_runs에 동일 experiment_run_id로 기록)
-[Cloud Run Service: settlebook-was-service (benchmark-api, min=0)]
-   └─ GET /api/v1/experiment/compare  (1원 동등성 · 지연 배율 · SQL 왕복 배율 · 힙 피크 차이 반환)
+pg-orm-boundary-lab/
+├── backend/
+│   ├── common-contract/        # 순수 Java 25 계약 (MoneyKrw, UUIDv7, Zipf, 8종 불일치, 파리티 검증기)
+│   └── benchmark-runner/       # 통합 실행기 (plain-jdbc / spring-jpa 프로필, EXP-01~06 전체 구현·테스트)
+├── analysis/
+│   ├── analyze_experiment.py   # V5 단일 공식 통계 추론 엔진 (윌리엄스·파일럿 게이트·전수 2^12 순열·Holm-Bonferroni)
+│   └── test_analyze_experiment.py
+├── infra/
+│   ├── terraform/              # $0.00/월 영구 제어면만 선언 (90일 만료 GCS, 조건부 자가 삭제 IAM, OIDC WIF, 예산)
+│   └── scripts/
+│       └── launch_ephemeral_bench_vm.py  # 임시 c2-standard-16 (2x375 GiB Local NVMe SSD, 7200s DELETE) 실행기
+├── scripts/
+│   ├── run_tier1_campaign.py   # 1계층 Linux 캠페인 오케스트레이터 (호스트 veth tc netem, /proc/net/dev, 콜드 게이트)
+│   ├── check_deploy_status.py  # GCP 상시 과금 0원 점검
+│   └── test_pipeline_and_guards.py
+└── docs/adr/0001-six-axis-persistence-boundary-design.md
 ```
 
-- **배포 자동화 (서버리스 GitOps-Lite)**: `Terraform`이 2개 `Cloud Run Job` · 1개 비교 서비스 · `Cloud Workflows` · `Cloud Scheduler`를 코드 선언하며, `.github/workflows/deploy-cloudrun.yml`이 `production` 사람 승인 경계를 거쳐 3개 불변 컨테이너 이미지(`@sha256`)와 워크플로 정의를 동시 동기화합니다.
+---
 
-## 3. 라이브 Google Cloud Platform 운영 주소 (`settlebook-was-batch-coralstay`)
-
-- **비교 API (`benchmark-api`)**: `https://settlebook-was-service-f23mwawega-du.a.run.app`
-  - `GET /api/v1/experiment/summary` — 통제 변인 · 독립 변인 명세
-  - `GET /api/v1/experiment/compare` — 최신 `experiment_run_id` 기준 `jpa-first` vs `schema-first-db` 1:1 실측 비교표 및 1원 동등성 판정
-  - `GET /api/v1/experiment/runs` — 전체 일별 실측 이력
-- **대조군 A Cloud Run Job**: `settlebook-batch-jpa-first` (`1 vCPU / 1 GiB`)
-- **대조군 B Cloud Run Job**: `settlebook-batch-schema-first-db` (`1 vCPU / 1 GiB`)
-- **순차 오케스트레이터**: `settlebook-daily-comparison-workflow` (`asia-northeast3`)
-- **매일 `03:00 KST` 스케줄러**: `settlebook-was-daily-cutoff-0300-kst` (`0 3 * * *`, `Asia/Seoul`)
-- **Cloud SQL PostgreSQL 18**: `was-batch-pg-6cb17d` (`db-f1-micro`, 비공개 IP 전용)
-
-## 4. 로컬 검증 명령
+## 3. 빠른 실행 및 검증 (`0계층` 로컬 스모크 · `$0`)
 
 ```bash
-make hooks          # pre-commit(source-header + SQLFluff) & pre-push(SSH/Gitleaks) 등록
-make check          # SQLFluff + Terraform 비용 가드 + 가드 테스트 + 4모듈 Gradle 전체 검증
-make deploy-status  # 라이브 Cloud Run Service/Jobs · Cloud Workflows · Scheduler · Cloud SQL 조회
+# 1) SQLFluff + 통계 엔진 + 가드레일 + PostgreSQL 18 6축 전체 스모크 검증
+make check
+
+# 2) V5 통계 엔진으로 윌리엄스 균형 블록(F=12) 생성
+python3 analysis/analyze_experiment.py williams --treatments T1,T2,T3 --blocks 12
+
+# 3) GCP 상시 과금 자원 0건($0.00/월) 확인
+make deploy-status
+
+# 4) 1계층 임시 c2-standard-16 가상 머신 명령 드라이런 (실행 전 사전 확인)
+python3 infra/scripts/launch_ephemeral_bench_vm.py --suite vm1 --dry-run
 ```
 
-## 5. 아키텍처 결정 기록
+---
 
-- [ADR-0001: JPA 중심 vs 스키마 우선 데이터베이스 단일 변인 통제 실험 설계](docs/adr/0001-was-compute-offloading-and-raw-sql.md)
+## 4. 명시적 적용 경계 (`Limit`)
+
+- 본 실험실은 **배치 대사·대량 추가 전용 적재·물리 저장소·무결성·보안 경계**를 측정하며, 온라인 거래 처리(Online Transaction Processing) 영역에서 `Hibernate 7 / Spring Data Jakarta Persistence API`가 갖는 자동 변경 감지(dirty-checking), `@Version` 낙관적 잠금, 참조 데이터 2차 캐시, 컴파일 시점 메타모델 타입 안전성 이점은 평가 범위 밖입니다.
+- 로컬 `macOS` 환경(`0계층`)은 정확성·동등성·보안·실행 계획 스모크 검증 전용(`DEV_SMOKE_ONLY`)이며, 권위 있는 지연·처리량 수치는 전용 Linux 호스트(`1계층`)에서만 산출합니다.

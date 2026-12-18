@@ -1,46 +1,43 @@
 plugins {
-	id("org.springframework.boot") version "4.2.0" apply false
-	id("io.spring.dependency-management") version "1.1.7" apply false
+    java
+    jacoco
+    id("org.springframework.boot") version "4.2.0" apply false
+    id("io.spring.dependency-management") version "1.1.7" apply false
 }
 
 subprojects {
-	apply(plugin = "java")
-	apply(plugin = "jacoco")
+    apply(plugin = "java")
+    apply(plugin = "jacoco")
 
-	group = "com.settlebook.exp"
-	version = "0.2.0"
+    group = "com.pgorm.lab"
+    version = "1.0.0"
 
-	extensions.configure<JavaPluginExtension> {
-		toolchain {
-			languageVersion.set(JavaLanguageVersion.of(25))
-		}
-	}
+    repositories {
+        mavenCentral()
+    }
 
-	repositories {
-		maven {
-			name = "GoogleMavenCentralMirror"
-			url = uri("https://maven-central.storage-download.googleapis.com/maven2")
-		}
-		mavenCentral()
-	}
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+    }
 
-	tasks.withType<Test> {
-		useJUnitPlatform()
-		finalizedBy(tasks.named("jacocoTestReport"))
-	}
+    tasks.withType<JavaCompile>().configureEach {
+        options.encoding = "UTF-8"
+        options.compilerArgs.addAll(listOf("-parameters", "-Xlint:unchecked", "-Xlint:deprecation"))
+    }
 
-	extensions.configure<JacocoPluginExtension> {
-		toolVersion = "0.8.16"
-	}
+    tasks.withType<Test>().configureEach {
+        useJUnitPlatform()
+        maxHeapSize = "1536m"
+        finalizedBy(tasks.named("jacocoTestReport"))
+    }
 
-	afterEvaluate {
-		configurations.matching { it.name.contains("Classpath") }.configureEach {
-			resolutionStrategy.eachDependency {
-				if (requested.group == "org.junit.platform" && requested.name == "junit-platform-launcher") {
-					useVersion("6.1.3")
-					because("Align junit-platform-launcher with Spring Boot 4.2 JUnit 6.1.3")
-				}
-			}
-		}
-	}
+    tasks.named<JacocoReport>("jacocoTestReport") {
+        dependsOn(tasks.named("test"))
+        reports {
+            xml.required.set(true)
+            html.required.set(true)
+        }
+    }
 }

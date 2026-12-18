@@ -1,8 +1,4 @@
-rootProject.name = "settlebook-persistence-experiment"
+rootProject.name = "pg-orm-boundary-lab"
 
-include(
-	"common-contract",
-	"jpa-first",
-	"schema-first-db",
-	"benchmark-api"
-)
+include("common-contract")
+include("benchmark-runner")

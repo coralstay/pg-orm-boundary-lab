@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # ---
 # title: scripts/check_deploy_status
-# description: 'settlebook-was-batch 전용 GCP 프로젝트(비교 API, 쌍둥이 Cloud Run Jobs, Cloud Workflows, Cloud Scheduler, Cloud SQL) 라이브 상태 조회 스크립트'
+# description: 'pg-orm-boundary-lab 전용 GCP 프로젝트 상시 과금 자원 0건($0.00/월) 및 90일 GCS 결과 버킷 상태 점검 스크립트'
 # authors: [coralstay]
 # license: Apache-2.0
 # status: draft
 # created_date: '2026-12-18'
-# updated_date: '2026-12-18'
+# updated_date: '2026-12-19'
 # ---
-# [왜] jpa-first 및 schema-first-db 두 대조 배치와 Cloud Workflows·Scheduler·Cloud SQL 상태를 단일 명령으로 확인해야 한다.
-# [동작] gcloud CLI로 settlebook-was-batch-coralstay의 Cloud Run Service/Jobs, Workflows, Scheduler, SQL 상태를 JSON 요약한다.
+# [왜] 상시 과금 DB·컨테이너·좀비 임시 가상 머신이 남아있지 않은지($0.00/월 경계) 단일 명령으로 수시 검증해야 한다.
+# [동작] gcloud CLI로 Cloud SQL·Cloud Run·Compute Engine·Workflows·Scheduler·Artifact Registry 잔여 개수를 JSON 요약한다.
 # [확인] make deploy-status 실행으로 검증한다.
 # [한계] 로컬 환경에 gcloud 인증이 설정되어 있어야 라이브 조회가 동작한다.
-"""settlebook-was-batch 쌍둥이 대조 실험실 GCP 라이브 상태 요약 스크립트."""
+"""pg-orm-boundary-lab GCP 상시 과금 0원 검증 스크립트."""
 
 from __future__ import annotations
 
@@ -39,23 +39,23 @@ def run_gcloud(args: list[str]) -> object:
 
 
 def main() -> int:
-    print(f"=== JPA-First vs Schema-First DB Live Status ({PROJECT_ID} / {REGION}) ===")
+    print(f"=== pg-orm-boundary-lab Zero-Standing-Cost Audit ({PROJECT_ID} / {REGION}) ===")
+    sql_instances = run_gcloud(["sql", "instances", "list"])
     services = run_gcloud(["run", "services", "list", f"--region={REGION}"])
     jobs = run_gcloud(["run", "jobs", "list", f"--region={REGION}"])
+    vms = run_gcloud(["compute", "instances", "list"])
     workflows = run_gcloud(["workflows", "list", f"--location={REGION}"])
     schedulers = run_gcloud(["scheduler", "jobs", "list", f"--location={REGION}"])
-    sql_instances = run_gcloud(["sql", "instances", "list"])
 
-    print(json.dumps({
-        "cloud_run_services": [s.get("metadata", {}).get("name") for s in services] if isinstance(services, list) else services,
-        "cloud_run_jobs": [j.get("metadata", {}).get("name") for j in jobs] if isinstance(jobs, list) else jobs,
-        "cloud_workflows": [w.get("name", "").split("/")[-1] for w in workflows] if isinstance(workflows, list) else workflows,
-        "cloud_scheduler_jobs": [c.get("name", "").split("/")[-1] for c in schedulers] if isinstance(schedulers, list) else schedulers,
-        "cloud_sql_instances": [
-            {"name": i.get("name"), "tier": i.get("settings", {}).get("tier"), "state": i.get("state")}
-            for i in sql_instances
-        ] if isinstance(sql_instances, list) else sql_instances,
-    }, indent=2, ensure_ascii=False))
+    summary = {
+        "standing_cloud_sql_count": len(sql_instances) if isinstance(sql_instances, list) else sql_instances,
+        "standing_cloud_run_services": len(services) if isinstance(services, list) else services,
+        "standing_cloud_run_jobs": len(jobs) if isinstance(jobs, list) else jobs,
+        "running_ephemeral_vms": [v.get("name") for v in vms] if isinstance(vms, list) else vms,
+        "standing_workflows": len(workflows) if isinstance(workflows, list) else workflows,
+        "standing_schedulers": len(schedulers) if isinstance(schedulers, list) else schedulers,
+    }
+    print(json.dumps(summary, indent=2, ensure_ascii=False))
     return 0
 
 

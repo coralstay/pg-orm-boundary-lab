@@ -1,11 +1,11 @@
 # ---
 # title: .github/workflows/security.yml
-# description: 'Gitleaks 비밀 스캔, Terraform IaC Trivy 스캔, 3종 컨테이너(jpa-first·schema-first-db·benchmark-api) Trivy CVE 차단 및 CycloneDX SBOM 보안 게이트'
+# description: 'Gitleaks 비밀 스캔, Terraform IaC Trivy 스캔, 통합 benchmark-runner 컨테이너 Trivy CVE 차단 및 CycloneDX SBOM 보안 게이트'
 # authors: [coralstay]
 # license: Apache-2.0
 # status: draft
 # created_date: '2026-12-18'
-# updated_date: '2026-12-18'
+# updated_date: '2026-12-19'
 # ---
 
 name: Security
@@ -71,36 +71,25 @@ jobs:
         with:
           cache-cleanup: on-success
 
-      - name: Build all 3 executable JARs
+      - name: Build unified benchmark-runner executable JAR
         working-directory: backend
-        run: ./gradlew bootJar --no-daemon
+        run: ./gradlew :benchmark-runner:bootJar --no-daemon
 
-      - name: Build 3 container images locally
-        run: |
-          docker build -f backend/jpa-first/Dockerfile -t settlebook-exp-jpa-first:ci-scan .
-          docker build -f backend/schema-first-db/Dockerfile -t settlebook-exp-schema-first-db:ci-scan .
-          docker build -f backend/benchmark-api/Dockerfile -t settlebook-exp-benchmark-api:ci-scan .
+      - name: Build benchmark-runner container image locally
+        run: docker build -f backend/benchmark-runner/Dockerfile -t pg-orm-boundary-runner:ci-scan .
 
-      - name: Run Trivy container vulnerability scan on all 3 images (HIGH,CRITICAL)
+      - name: Run Trivy container vulnerability scan (HIGH,CRITICAL)
         uses: aquasecurity/trivy-action@0.30.0
         with:
-          image-ref: settlebook-exp-jpa-first:ci-scan
+          image-ref: pg-orm-boundary-runner:ci-scan
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
 
-      - name: Scan schema-first-db container image
+      - name: Generate CycloneDX SBOM for benchmark-runner
         uses: aquasecurity/trivy-action@0.30.0
         with:
-          image-ref: settlebook-exp-schema-first-db:ci-scan
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
-
-      - name: Generate CycloneDX SBOM for benchmark-api
-        uses: aquasecurity/trivy-action@0.30.0
-        with:
-          image-ref: settlebook-exp-benchmark-api:ci-scan
+          image-ref: pg-orm-boundary-runner:ci-scan
           format: cyclonedx
           output: sbom-cyclonedx.json
 
