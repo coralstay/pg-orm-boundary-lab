@@ -8,9 +8,9 @@
 // updated_date: '2026-12-19'
 // ---
 // [왜] EXP-04 4셀 캘린더(T+3 SQLSTATE 23514 방지)·DETACH CONCURRENTLY 및 EXP-06 비소유자 FORCE RLS·풀 오염 리셋 시퀀스를 실제 PostgreSQL 18에서 검증해야 한다.
-// [동작] EXP-04 4셀 W1/W2/W3/W4 동등성과 WAL 절감을 검증하고, EXP-06 T1~T4의 1-RTT 래퍼·핵심 5종 유출·6번째 auto-commit=false 풀 리셋을 전수 확인한다.
-// [확인] ./gradlew :benchmark-runner:test --tests "*Exp04AndExp06IntegrationTest" 로 검증한다.
-// [한계] 4.0~5.5 GiB XFS reflink 콜드 게이트와 tc netem 2.0ms 스윕은 1계층 Linux VM에서 실행한다.
+// [동작] EXP-04 6개월·120행 4셀 W1~W4 기능 스모크와 EXP-06 단일 테이블 1-RTT 스텁·부분 유출 검사·auto-commit=false 수동 롤백 풀 리셋 스모크를 확인한다.
+// [확인] ./gradlew :benchmark-runner:test --tests "*Exp04AndExp06IntegrationTest" 로 0계층 기능 스모크를 검증한다(WAL 절감·4자 대사 RLS는 미검증).
+// [한계] 비용 중단으로 1계층 실측 미실행; 4.0~5.5 GiB S3·XFS reflink 콜드 게이트·tc netem 2.0ms·EXP-06 4자 대사 통합 및 SQLSTATE 25P02 복구는 미구현(미검증).
 
 package com.pgorm.lab;
 
@@ -112,7 +112,7 @@ class Exp04AndExp06IntegrationTest extends Postgres18TestBase {
 			}
 		}
 		// At tiny smoke scale (N=120), 5x catalog DDL DETACH+DROP emits constant ~137 KiB WAL while 120-row DELETE emits ~47 KiB;
-		// Tier-1 S3 (100k orders/month) proves the crossover where flat DELETE+VACUUM scales O(N) while DETACH+DROP stays O(1)!
+		// Tier-1 S3 (100k orders/month) crossover hypothesis remains UNVERIFIED (stopped due to cloud cost).
 		assertThat(partW4Wal).isGreaterThan(0L);
 		assertThat(flatW4Wal).isGreaterThan(0L);
 	}
