@@ -2,7 +2,7 @@
 title: legacy-docs-archive
 description: 'coralstay/pg-orm-boundary-lab docsync 표준 문서 포맷 v1 전환 이전 구 문서 아카이브 색인'
 authors: [coralstay, ai-antigravity]
-license: UNLICENSED
+license: Apache-2.0
 status: draft
 created_date: '2026-12-19'
 updated_date: '2026-12-19'
