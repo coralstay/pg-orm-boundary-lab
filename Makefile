@@ -8,7 +8,7 @@
 # updated_date: '2026-12-18'
 # ---
 
-.PHONY: hooks sql-lint stats-test guard-test cost-guard test check lint deploy-status
+.PHONY: hooks sql-lint stats-test guard-test cost-guard test check lint deploy-status docsync-sync docsync-check
 
 hooks:
 	git config core.hooksPath .githooks
@@ -37,3 +37,9 @@ lint: sql-lint stats-test guard-test cost-guard
 
 deploy-status:
 	python3 scripts/check_deploy_status.py
+
+docsync-sync:
+	~/githubs/bin/docsync sync .
+
+docsync-check:
+	~/githubs/bin/docsync check . --strict

@@ -1,0 +1,14 @@
+{
+  "exclude": [
+    "**/build/**",
+    "**/.gradle/**",
+    "**/__pycache__/**",
+    "docs/docsync/facts.v1.json",
+    "docs/docsync/evidence.v1.json",
+    "docs/.legacy/**",
+    "**/.legacy/**",
+    "**/*.legacy",
+    "**/*.bak",
+    "**/*.bak/**"
+  ]
+}

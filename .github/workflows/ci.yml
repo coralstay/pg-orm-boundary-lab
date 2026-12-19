@@ -53,6 +53,9 @@ jobs:
       - name: Run pipeline and Model C guard unit tests
         run: python3 -m unittest discover -s scripts -p "test_*.py" -v
 
+      - name: Enforce offline docsync v1 documentation consistency
+        uses: coralstay/docsync/actions/check@98c233d00df4c616838481c74a312551802ee1dc # v1.0.1
+
   backend-java25-batch:
     name: Backend (Java 25, Spring Batch 6.1, Raw SQL EXPLAIN, ArchUnit, JaCoCo)
     runs-on: ubuntu-24.04
