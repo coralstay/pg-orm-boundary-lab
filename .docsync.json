@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "repository": "coralstay/pg-orm-boundary-lab",
+  "mode": "archive",
+  "facts_output": "docs/docsync/facts.v1.json",
+  "evidence_output": "docs/docsync/evidence.v1.json",
+  "verification_doc": "docs/docsync/VERIFICATION.md",
+  "legacy_dir": "docs/.legacy",
+  "legacy_sources": [
+    "docs/reports/VERIFICATION_REPORT.md",
+    "docs/ops-reports/OPS_REPORT.md"
+  ],
+  "live_code": {
+    "gradle_files": [
+      "backend/build.gradle.kts",
+      "backend/benchmark-runner/build.gradle.kts"
+    ],
+    "makefile_path": "Makefile",
+    "workflow_dir": ".github/workflows"
+  },
+  "slots": [
+    {
+      "file": "README.md",
+      "bindings": {
+        "docsync.summary": {
+          "kind": "block",
+          "template": "> **표준 문서일치 요약 (`docsync v1` · 아카이브 모드)**: 종합 판정 **`{overall_status}`** · 런타임 `Java {live_code.gradle.java_major}` · 원시 링크·`Makefile` 타깃·포맷 자동 검증 통과 — [표준 실측 메타 리포트](docs/docsync/VERIFICATION.md) · [구 리포트 아카이브(`.legacy`)](docs/.legacy/README.md)"
+        }
+      }
+    }
+  ],
+  "badges": [
+    {
+      "output": "docs/badges/docsync.svg",
+      "label": "문서일치",
+      "value_template": "{overall_status} · Java {live_code.gradle.java_major} · Archive",
+      "color": "#0969da"
+    }
+  ],
+  "claim_lint": {
+    "files": ["README.md"],
+    "check_relative_links": true,
+    "check_make_targets": true,
+    "check_format_spec": true
+  }
+}

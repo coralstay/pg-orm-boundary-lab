@@ -10,6 +10,14 @@ updated_date: '2026-12-19'
 
 # pg-orm-boundary-lab
 
+`Java 25` + `Spring Boot 4.2` + `Hibernate 7` + `PostgreSQL 18` 환경에서 **데이터베이스와 객체-관계 매핑(Object-Relational Mapping)의 역할 경계를 6개 단일 독립 변인(`EXP-01~EXP-06`)으로 분리 비교하기 위해 설계·구현한 실험 아카이브 저장소**입니다.
+
+[![문서일치](docs/badges/docsync.svg)](docs/docsync/VERIFICATION.md)
+
+<!-- docsync:start id="docsync.summary" -->
+> **표준 문서일치 요약 (`docsync v1` · 아카이브 모드)**: 종합 판정 **`PASS`** · 런타임 `Java 25` · 원시 링크·`Makefile` 타깃·포맷 자동 검증 통과 — [표준 실측 메타 리포트](docs/docsync/VERIFICATION.md) · [구 리포트 아카이브(`.legacy`)](docs/.legacy/README.md)
+<!-- docsync:end id="docsync.summary" -->
+
 > **[실험 중단 및 아카이브 공개 — `STOPPED DUE TO CLOUD COST`]**
 > 본 저장소는 `Java 25` + `Spring Boot 4.2` + `Hibernate 7` + `PostgreSQL 18` 환경에서 영속성·데이터베이스 6대 아키텍처 경계를 단일 독립 변인으로 분리하기 위해 설계·구현한 실험 저장소(`V5`)입니다.
 > **1계층 전용 리눅스 클라우드 성능 실측(`Google Compute Engine c2-standard-16` 유료 종량 과금 및 상시 데이터베이스 비용)은 클라우드 비용 부담으로 중단하고 본 실험을 공식 종료(`$0.00/월` 상시 과금 유지)했습니다.**
