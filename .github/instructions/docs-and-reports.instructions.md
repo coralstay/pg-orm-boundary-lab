@@ -1,6 +1,6 @@
 ---
-applyTo: "docs/**,README.md,references/**"
-excludeAgent: "coding-agent"
+applyTo: "docs/**,README.md"
+excludeAgent: "cloud-agent"
 ---
 
 # pg-orm-boundary-lab 문서 경로 리뷰 기준
