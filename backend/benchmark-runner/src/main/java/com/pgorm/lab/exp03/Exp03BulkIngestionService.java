@@ -8,9 +8,9 @@
 // updated_date: '2026-12-19'
 // ---
 // [왜] 동일 중립 자바 레코드 스트림·1,024행 균질 청크·COMMIT 선행 쓰기 로그 동기화 포함 조건에서 쓰기 프로토콜과 드라이버/기본 키 설정의 순수 차이를 공정 측정해야 한다.
-// [동작] T1~T5a 전원이 타이머 내부에서 엔티티/배열/CSV 변환부터 COMMIT 완료까지 실행하고, 5개 테이블 행 수·금액 체크섬 100% 일치를 검증한다.
-// [확인] Exp03AndExp05IntegrationTest에서 6개 쓰기 프로토콜과 8바이트 BIGINT PK 절제(CONTINUE IDENTITY)를 전수 검증한다.
-// [한계] 1계층 cgroups v2 cpu.stat 및 600,000행 F=12 블록 실행은 Linux 오케스트레이터가 수행한다.
+// [동작] T1~T5a 및 T3-NO-REWRITE 적재와 8바이트 BIGINT 기본 키 3종 삽입을 실행하고 5개 테이블 행 수 및 delivery_orders 총액 합계를 반환한다(서비스 내부 타이머 없음).
+// [확인] Exp03AndExp05IntegrationTest에서 N=300 6개 쓰기 프로토콜 행 수·주문총액 일치와 BIGINT 2회(총 600건) 무예외 커밋을 0계층 스모크로 검증한다.
+// [한계] 비용 중단으로 1계층 미실행; T5a 전체 StringBuilder 힙 버퍼링, T2 .toList() 선물질화, T3-NO-REWRITE 콜드 커넥션, N<1024 다중 청크 미도달, pg_stat_statements 재작성 대칭성·T4-8192·T5b는 미검증.
 
 package com.pgorm.lab.exp03;
 

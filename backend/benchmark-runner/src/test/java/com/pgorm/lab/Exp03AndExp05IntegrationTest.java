@@ -7,10 +7,10 @@
 // created_date: '2026-12-18'
 // updated_date: '2026-12-19'
 // ---
-// [왜] 대량 적재 6종 프로토콜의 100% 체크섬 동등성과 복식부기 7종 적대적 우회 차단율(T1 0/7 대 T2/T3/T4 7/7)을 실제 PostgreSQL 18 엔진에서 검증해야 한다.
-// [동작] T1~T5a+no-rewrite 적재 체크섬, 8B BIGINT PK 2회 반복 TRUNCATE CONTINUE IDENTITY 안전성, EXP-05 T1~T4 정상 배치 포스팅 및 7종 적대적 공격 차단을 검증한다.
-// [확인] ./gradlew :benchmark-runner:test --tests "*Exp03AndExp05IntegrationTest" 로 검증한다.
-// [한계] 600,000행 규모 및 B=10,000/50,000 1패스 순열 검정은 1계층 Linux VM에서 실행한다.
+// [왜] EXP-03 대량 적재 6종의 행 수·주문총액 일치와 EXP-05 복식부기 7종 직접 우회 차단 대비(T1 0/7 대 T2/T3/T4 7/7)를 실제 PostgreSQL 18에서 0계층 스모크로 검증해야 한다.
+// [동작] N=300에서 T1~T5a+no-rewrite 적재 일치, 8B BIGINT PK 2회(총 600건) 무예외 커밋, EXP-05 T1~T4 정상 배치 및 7종 직접 DML 우회 차단을 검증한다.
+// [확인] ./gradlew :benchmark-runner:test --tests "*Exp03AndExp05IntegrationTest" 로 0계층 스모크를 검증한다.
+// [한계] 비용 중단으로 1계층 미실행; N>1024 다중 청크·시퀀스 재할당·재작성 대칭성·BIGINT DB 행 수·결함 트리거 음성 대조군·SQLSTATE 구분·내부 메모리 계측은 미검증.
 
 package com.pgorm.lab;
 

@@ -47,7 +47,7 @@ updated_date: '2026-12-19'
 
 | 워크플로 파일 | 트리거 | 주요 검증 내용 | 보안 고정 방식 |
 | :--- | :--- | :--- | :--- |
-| [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | `pull_request (main)`, `push (main)`, `workflow_dispatch` | ① 8개 `.sql` 파일 `SQLFluff 4.3.0` 린트, 정적 `$0.00/월` 비용 가드, 파이썬 통계 엔진(`7/7`)·가드(`6/6`) 단위 테스트<br>② `Java 25` + `PostgreSQL 18 Testcontainers` 0계층 통합 테스트 `11/11`, `ArchUnit`, `JaCoCo`, `:benchmark-runner:bootJar` 빌드 | `actions/checkout`, `setup-java`, `setup-gradle`, `upload-artifact` 40자리 불변 커밋 `SHA` 고정 *(단, `actions/setup-python@v5`는 태그 참조)* |
+| [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | `pull_request (main)`, `push (main)`, `workflow_dispatch` | ① 8개 `.sql` 파일 `SQLFluff 4.3.0` 린트, 정적 `$0.00/월` 비용 가드, 파이썬 통계 엔진(`7/7`)·가드(`6/6`) 단위 테스트<br>② `Java 25` + `PostgreSQL 18 Testcontainers` 0계층 통합 테스트 `11/11`, `ArchUnit`, `JaCoCo`, `:benchmark-runner:bootJar` 빌드 | `actions/checkout`, `setup-java`, `setup-gradle`, `upload-artifact` 40자리 불변 커밋 `SHA` 고정 *(단, `actions/setup-python@v7`은 태그 참조)* |
 | [`.github/workflows/security.yml`](../../.github/workflows/security.yml) | `pull_request (main)`, `push (main)`, 매일 `03:00 KST` (`0 18 * * *`), `workflow_dispatch` | ① 전체 커밋 이력 `Gitleaks` + `infra/terraform` `Trivy config` (`HIGH`/`CRITICAL` 실패)<br>② `benchmark-runner` 도커 이미지 빌드 + `Trivy image` (`HIGH`/`CRITICAL` 실패) + `CycloneDX` 소프트웨어 자재 명세서 아티팩트 30일 보관 | 모든 외부 액션 40자리 불변 커밋 `SHA` 고정 (`gitleaks v3.0.0`, `trivy-action v0.36.0` 등) |
 | [`.github/dependabot.yml`](../../.github/dependabot.yml) | 매주 월요일 `09:00 KST` | `gradle` (`/backend`), `github-actions` (`/`), `docker` (`/`), `terraform` (`/infra/terraform`) 4개 생태계 보안·버전 업데이트 풀 리퀘스트 | 자동 병합 없음 (사람 검토 후 병합) |
 

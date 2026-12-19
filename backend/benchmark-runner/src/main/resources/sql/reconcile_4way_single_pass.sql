@@ -7,7 +7,7 @@
 -- created_date: '2026-12-18'
 -- updated_date: '2026-12-19'
 -- ---
--- [왜] EXP-01/02/04/06의 데이터베이스 푸시다운 및 스트리밍 포털이 바이트 단위 동일 SQL을 공유해야 한다.
+-- [왜] EXP-01 T1 및 EXP-02 B1/B2 데이터베이스 푸시다운이 바이트 단위 동일 단일 패스 SQL을 공유해야 한다(T2/T3 포털 쿼리는 자바 서비스 문자열로 분리되어 있음).
 -- [동작] SQLFluff 규칙을 준수하는 파라미터화 PostgreSQL 18 쿼리(reconcile_4way_single_pass.sql)를 제공한다.
 -- [확인] ~/githubs/bin/sqlfluff lint 및 PostgreSQL 18 통합 테스트로 검증한다.
 -- [한계] 동적 스키마 생성 DDL은 SsotSchemaProvisioner에서 관리한다.

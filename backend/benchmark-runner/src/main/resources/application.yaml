@@ -1,6 +1,6 @@
 # ---
 # title: benchmark-runner/application.yaml
-# description: '통합 V5 벤치마크 실행기 기본 설정 (plain-jdbc 경량 프로필 및 spring-jpa 프로필 지원, 1패스 무간섭 기본값)'
+# description: '통합 V5 벤치마크 실행기 기본 설정 (현재 spring-jpa 0계층 테스트만 검증됨; plain-jdbc 프로필 및 bench.* CLI 디스패처 미구현)'
 # authors: [coralstay]
 # license: Apache-2.0
 # status: draft

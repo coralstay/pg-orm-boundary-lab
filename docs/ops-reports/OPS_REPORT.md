@@ -41,8 +41,8 @@ updated_date: '2026-12-19'
 | :--- | :---: | :--- | :--- | :--- |
 | **구글 클라우드 상시 자원 6종** | `PASS` | [`scripts/check_deploy_status.py`](../../scripts/check_deploy_status.py) (`gcloud --format=json`) | `standing_cloud_sql_count: 0` · `standing_cloud_run_services: 0` · `standing_cloud_run_jobs: 0` · `running_ephemeral_vms: []` · `standing_workflows: 0` · `standing_schedulers: 0` | 서울 리전(`asia-northeast3`) 6종 한정 조회 |
 | **영구 테라폼 상시 과금 차단** | `PASS` | [`infra/terraform/check_cost_guardrails.py`](../../infra/terraform/check_cost_guardrails.py) | 영구 루트(`.tf`) 내 `Cloud SQL`·`Cloud Run`·`VM`·`GKE`·`Artifact Registry`·`Cloud NAT` 선언 `0건` 확인 | 정적 정규식 검사 (`terraform validate`/`plan` 미실행) |
-| **비밀 유출 및 인프라 설정 보안** | `PASS` | `Gitleaks v3.0.0` · `Trivy config v0.36.0` (`.github/workflows/security.yml`) | 전체 커밋 이력 비밀 유출 `0건` · 테라폼 `HIGH`/`CRITICAL` 설정 오류 `0건` | 풀 리퀘스트 `#1` 원격 게이트 통과 |
-| **컨테이너 취약점 및 자재 명세서** | `PASS` | `Trivy image v0.36.0` (`.github/workflows/security.yml`) | `Ubuntu 24.04` 시스템 취약점 `0건` · 자바 라이브러리 취약점 `0건` (`pgjdbc 42.7.12` 적용) · `CycloneDX` 소프트웨어 자재 명세서 생성 | `backend/benchmark-runner/Dockerfile` 기준 |
+| **비밀 유출 및 인프라 설정 보안** | `PASS` | `Gitleaks v3.0.0` · `Trivy config v0.36.0` (`.github/workflows/security.yml`) | 전체 커밋 이력 비밀 유출 `0건` · 테라폼 `HIGH`/`CRITICAL` 설정 오류 `0건` | 풀 리퀘스트 `#1`~`#8` (`8dedd42`) 원격 게이트 통과 |
+| **컨테이너 취약점 및 자재 명세서** | `PASS` | `Trivy image v0.36.0` (`.github/workflows/security.yml`) | `Ubuntu 24.04` 시스템 취약점 `0건` · 자바 라이브러리 취약점 `0건` (`org.postgresql:postgresql:42.7.15` 적용) · `CycloneDX` 소프트웨어 자재 명세서 생성 | `backend/benchmark-runner/Dockerfile` 기준 (`8dedd42` 재검증) |
 | **의존성 자동 보안 패치 구성** | `ACTIVE` | [`.github/dependabot.yml`](../../.github/dependabot.yml) | 매주 월요일 09:00 한국 표준시 4개 생태계(`gradle`, `github-actions`, `docker`, `terraform`) 점검 | 자동 배포 워크플로 없음 |
 
 ### 라이브 `check_deploy_status.py` 원시 출력 스냅샷 (`1443ed2`)
