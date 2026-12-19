@@ -8,6 +8,8 @@
     "docs/.legacy/**",
     "**/.legacy/**",
     "**/*.legacy",
+    ".github/instructions/**",
+    ".github/pull_request_template.md",
     "**/*.bak",
     "**/*.bak/**"
   ]
