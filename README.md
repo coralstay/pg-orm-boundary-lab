@@ -10,6 +10,8 @@ updated_date: '2026-12-19'
 
 # pg-orm-boundary-lab
 
+`Java 25` + `Spring Boot 4.2` + `Hibernate 7` + `PostgreSQL 18` 환경에서 **데이터베이스와 객체-관계 매핑(Object-Relational Mapping)의 역할 경계를 6개 단일 독립 변인(`EXP-01~EXP-06`)으로 분리 비교하기 위해 설계·구현한 실험 아카이브 저장소**입니다.
+
 [![문서일치](docs/badges/docsync.svg)](docs/docsync/VERIFICATION.md)
 
 <!-- docsync:start id="docsync.summary" -->
