@@ -8,9 +8,9 @@
 // updated_date: '2026-12-19'
 // ---
 // [왜] 커버링 인덱스의 읽기 효과(W1), 소규모·비프루닝 조회에서의 파티셔닝 비용(S1/W2), 비단조 UUIDv4 스래싱 적재(W3)와 월간 보관 만료(W4)에서의 파티셔닝 이득을 2x2 완전 요인으로 정직하게 분리 측정해야 한다.
-// [동작] 4개 셀(A0B0/A0B1/A1B0/A1B1)에 24+2개월 캘린더(T+3 오버플로 SQLSTATE 23514 방지)를 프로비저닝하고 W1(30일 마감), W2(force_custom_plan/force_generic_plan 비프루닝 단건), W3(UNNEST 당월 적재), W4(DETACH PARTITION CONCURRENTLY -> DROP 대 DELETE + 분리 VACUUM)를 실행한다.
-// [확인] Exp04AndExp06IntegrationTest에서 4셀 동등성, W3 T+3 무충돌 적재, W4 DETACH CONCURRENTLY(RI_PartitionRemove_Check 포함)를 검증한다.
-// [한계] 4.0~5.5 GiB 코퍼스 XFS reflink 콜드 게이트(vmtouch==0%, PGDATA maj:min io.stat)는 1계층 Linux VM에서 실행한다.
+// [동작] 4개 셀(A0B0/A0B1/A1B0/A1B1)에 월별 파티션 캘린더를 프로비저닝하고 W1(30일 집계), W2(force_custom_plan/force_generic_plan 단건), W3(UNNEST 적재), W4(DETACH PARTITION CONCURRENTLY -> DROP 대 DELETE + VACUUM)를 실행한다.
+// [확인] Exp04AndExp06IntegrationTest에서 6개월·120행 소규모 4셀 W1~W4 기능 스모크 및 SQLSTATE 23514 없는 DETACH CONCURRENTLY를 검증한다.
+// [한계] 비용 중단으로 1계층 미실행; 24+2개월 4.0~5.5 GiB S3·XFS reflink 콜드 게이트·W1~W3 계측·EXPLAIN·W2 plan_cache_mode 원복·W4 나머지 4테이블 만료 검증은 미구현·미검증.
 
 package com.pgorm.lab.exp04;
 

@@ -1,16 +1,16 @@
 // ---
 // title: benchmark-runner/Exp01ComputePlacementService
-// description: 'EXP-01 연산 배치 3종 구현: T1 단일 패스 DB 집합 푸시다운, T2 앱 해시 조인, T3 단일 커넥션 8-포털 V3 스트리밍 O(1) 병합 조인'
+// description: 'EXP-01 연산 배치 3종 구현: T1 단일 패스 DB 집합 푸시다운, T2 앱 해시 조인, T3 단일 커넥션 8-포털 V3 스트리밍 병합 조인'
 // authors: [coralstay]
 // license: Apache-2.0
 // status: draft
 // created_date: '2026-12-18'
 // updated_date: '2026-12-19'
 // ---
-// [왜] 동일한 5개 팩트 테이블·전수 커버링 INCLUDE 인덱스·Spring JdbcClient 조건에서 연산 실행 위치(DB 푸시다운 vs 앱 해시 vs 앱 O(1) 병합)만 순수 분리 비교해야 한다.
-// [동작] T1(fetchSize=0 단일 패스 CTE), T2(fetchSize=2000 스트리밍 + HashMap), T3(단일 autoCommit=false 커넥션 내 8개 PreparedStatement V3 포털 + Long.compareUnsigned 4-way 최소 힙)을 실행하고 EXPLAIN JSON으로 Sort 0개·Index-Only Scan을 검증한다.
-// [확인] Exp01AndExp02IntegrationTest에서 3종 8종 1원·1건 완전 동등성과 실행 계획 불변식을 검증한다.
-// [한계] 병렬 c=4 및 work_mem=1MB 스필 스윕의 컨테이너 코어 핀닝은 1계층 Linux 오케스트레이터가 담당한다.
+// [왜] 동일한 5개 팩트 테이블·커버링 INCLUDE 인덱스 조건에서 연산 실행 위치(DB 푸시다운 vs 앱 해시 vs 앱 8-포털 스트리밍 병합)만 분리 비교하기 위한 프로토타입이다.
+// [동작] T1(NamedParameterJdbcTemplate 단일 패스 CTE, fetchSize 미명시), T2(원시 PreparedStatement fetchSize=2000 + HashMap), T3(단일 autoCommit=false 커넥션 내 8개 V3 포털 + 4-way 최소 힙, 결과 불일치 목록 O(K))을 실행한다.
+// [확인] Exp01AndExp02IntegrationTest에서 N=400·T=8 8종 1원·1건 동등성과 delivery_orders 1개 테이블(T3) EXPLAIN 스모크를 검증한다.
+// [한계] 비용 중단으로 1계층 미실행; T1 대 T2/T3 접근 비대칭, T2 여분 컬럼·ORDER BY, 4/5 테이블 EXPLAIN·c=4·d=25%·work_mem=1MB·parallel=2·종단 간 영속화 분리는 미구현·미검증.
 
 package com.pgorm.lab.exp01;
 
@@ -220,8 +220,8 @@ public class Exp01ComputePlacementService {
 
 	/**
 	 * T3-APP-MERGEJOIN: Single autoCommit=false read-only connection holding 8 concurrent V3 Extended Query Protocol
-	 * named portals (4 main tables + 4 pg_settlements lag dates D..D+3 merged via 4-way Long.compareUnsigned min-heap).
-	 * Achieves O(1) bounded memory in Java with ZERO PostgreSQL Sort nodes.
+	 * named portals (4 main tables + 4 pg_settlements lag dates D..D+3 merged via 4-way UuidV7Generator.compareUnsigned min-heap).
+	 * Join state is O(1); output discrepancy list accumulates O(K).
 	 */
 	public ReconciliationResult runT3AppStreamingMergeJoin(UUID tenantId, LocalDate businessDate) throws SQLException {
 		List<DiscrepancyRecord> discrepancies = new ArrayList<>();

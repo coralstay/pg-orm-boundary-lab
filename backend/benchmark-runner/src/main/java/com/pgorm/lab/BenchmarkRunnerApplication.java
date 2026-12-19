@@ -8,9 +8,9 @@
 // updated_date: '2026-12-19'
 // ---
 // [왜] 6개 직교 실험(EXP-01~EXP-06)을 단일 실행 가능 JAR로 통합해 부팅·프로필·계측 일관성을 유지해야 한다.
-// [동작] Spring Boot 비웹 애플리케이션으로 기동하며 plain-jdbc 및 spring-jpa 프로필을 지원한다.
-// [확인] ./gradlew :benchmark-runner:check :benchmark-runner:bootJar 로 검증한다.
-// [한계] 1계층 캠페인 오케스트레이션은 외부 Python 오케스트레이터가 신규 JVM 포크로 호출한다.
+// [동작] 현재는 Spring Boot 비웹 애플리케이션 진입점 껍데기이며, 0계층 테스트 컨텍스트 부팅만 수행한다.
+// [확인] ./gradlew :benchmark-runner:check :benchmark-runner:bootJar 로 빌드 및 0계층 테스트를 검증한다.
+// [한계] --bench.* 명령줄 디스패처, .jsonl 출력기, plain-jdbc 경량 프로필 실행 경로는 미구현(미검증).
 
 package com.pgorm.lab;
 

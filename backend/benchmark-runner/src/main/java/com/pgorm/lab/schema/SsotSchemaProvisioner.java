@@ -8,9 +8,9 @@
 // updated_date: '2026-12-19'
 // ---
 // [왜] EXP-01~EXP-06 모든 실험이 스키마 드리프트·외래 키 모순·파티션 경계 누락(SQLSTATE 23514)·소유자 RLS 우회 없이 정확히 통제된 DB 상태를 구성해야 한다.
-// [동작] 평면 5테이블(커버링 INCLUDE + 내부 전용 FK), EXP-04 4셀 24+2개월 RANGE 파티션, EXP-05 4종 복식부기 강제 DDL, EXP-06 3역할·FORCE RLS·1-RTT 래퍼를 구축하고 PostgreSQL COPY로 외부를 시딩한다.
-// [확인] PostgreSQL 18 Testcontainers 통합 테스트 3종에서 DDL·인덱스·트리거·보안 격리를 전수 검증한다.
-// [한계] 로컬 0계층 테스트는 소규모 코퍼스(N=300~2,000)로 스모크 검증하며 대용량(4~5.5 GiB)은 1계층 Linux VM에서 실행한다.
+// [동작] 평면 5테이블(커버링 INCLUDE + 내부 전용 FK), EXP-04 4셀 RANGE 파티션, EXP-05 4종 복식부기 DDL, EXP-06 3역할·FORCE RLS 스키마를 구축하고 PostgreSQL COPY로 시딩한다.
+// [확인] PostgreSQL 18 Testcontainers 0계층 소규모 통합 스모크 테스트 3종에서 DDL 생성·시딩 동작을 검증한다.
+// [한계] 비용 중단으로 1계층 대용량(4~5.5 GiB) 미실행; bulkCopyDataset()은 StringBuilder 전량 힙 버퍼링 구조이며 EXP-04 스키마에 평면 대비 CHECK 제약 2건 차이가 존재한다.
 
 package com.pgorm.lab.schema;
 

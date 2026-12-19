@@ -1,16 +1,16 @@
 // ---
 // title: benchmark-runner/Exp01AndExp02IntegrationTest
-// description: 'EXP-01(T1/T2/T3 8-포털 V3 스트리밍·0 Sort·Index-Only Scan) 및 EXP-02(계층 A A0~A4, 계층 B B1~B2) 8종 1원·1건 완전 동등성 PostgreSQL 18 통합 테스트'
+// description: 'EXP-01(T1/T2/T3 동등성·delivery_orders 1테이블 EXPLAIN 스모크) 및 EXP-02(계층 A A0~A4, 계층 B B1~B2) 0계층 PostgreSQL 18 통합 스모크 테스트'
 // authors: [coralstay]
 // license: Apache-2.0
 // status: draft
 // created_date: '2026-12-18'
 // updated_date: '2026-12-19'
 // ---
-// [왜] EXP-01 3종과 EXP-02 7종 전원이 8종 불일치(ORPHAN_RECORD·T+1~T+3 포함)를 1원·1건까지 정확 일치시키고 T2/T3 포털이 Sort 노드 0개·Index-Only Scan으로 실행됨을 실증해야 한다.
-// [동작] PostgreSQL 18에 Zipf(s=1.2) 코퍼스를 외부 COPY 적재·VACUUM FREEZE 후 EXP-01 T1~T3, EXPLAIN JSON, EXP-02 A0~A4 및 B1~B2를 전수 비교한다.
-// [확인] ./gradlew :benchmark-runner:test --tests "*Exp01AndExp02IntegrationTest" 로 검증한다.
-// [한계] 0계층 정확성·실행 계획 스모크(N=400, T=8) 검증이며 F=12 통계 판정은 1계층 Linux VM에서 실행한다.
+// [왜] EXP-01 3종과 EXP-02 7종 전원이 N=400·T=8 코퍼스에서 8종 불일치(ORPHAN_RECORD·T+1~T+3 포함)를 1원·1건까지 정확 일치시킴을 0계층에서 확인해야 한다.
+// [동작] PostgreSQL 18에 Zipf(s=1.2) 코퍼스(N=400, T=8)를 COPY 적재·VACUUM FREEZE 후 EXP-01 T1~T3, delivery_orders(T3) 1테이블 EXPLAIN JSON, EXP-02 A0~A4 및 B1~B2 출력을 비교한다.
+// [확인] ./gradlew :benchmark-runner:test --tests "*Exp01AndExp02IntegrationTest" 로 0계층 기능 스모크를 검증한다.
+// [한계] 비용 중단으로 1계층 미실행; EXP-01 나머지 4테이블·T1/T2 EXPLAIN, EXP-02 7처리군 EXPLAIN·캐시 적중률, 다중 청크(N>2000) 포털 재인출은 미검증.
 
 package com.pgorm.lab;
 

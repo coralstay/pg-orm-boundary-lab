@@ -8,9 +8,9 @@
 // updated_date: '2026-12-19'
 // ---
 // [왜] 물리 스키마·커버링 인덱스·연산 위치·트랜잭션 매니저를 고정한 상태에서 Hibernate 7 관용 패턴 단계별 순수 비용과 JdbcClient 대비 실질 동등성을 정량화해야 한다.
-// [동작] 계층 A(A0 안티패턴, A1 전체 엔티티+언래핑 Session+detach, A2 좁은 커버링 엔티티+detach, A3 Spring Data JPQL record DTO 스트림, A4 JdbcClient)와 계층 B(B1 명시적 addScalar+싱글턴 TupleTransformer+fetchSize=0+FlushMode.MANUAL 대 B2 동일 .sql JdbcClient)를 실행한다.
-// [확인] Exp01AndExp02IntegrationTest에서 A0~A4 및 B1~B2 전원의 8종 1원·1건 완전 동등성을 검증한다.
-// [한계] StatelessSession 읽기 분리 및 HQL 비트마스크는 V5 명세에 따라 2단계 확장 백로그에 둔다.
+// [동작] 계층 A(A0 안티패턴, A1 전체 엔티티+언래핑 Session+detach, A2 좁은 커버링 엔티티+detach, A3 Spring Data JPQL record DTO 스트림, A4 JdbcClient .list())와 계층 B(B1 명시적 addScalar+싱글턴 TupleTransformer+fetchSize=0+FlushMode.MANUAL 대 B2 동일 .sql JdbcClient)를 실행한다.
+// [확인] Exp01AndExp02IntegrationTest에서 N=400·T=8 7개 처리군(A0~A4, B1~B2)의 8종 1원·1건 출력 동등성을 0계층 스모크로 검증한다.
+// [한계] 비용 중단으로 1계층 미실행; A4는 공유 JdbcClient 기본 fetchSize=0 .list()로 A1~A3(fetchSize=2000)와 와이어 비대칭이 존재하며, 7개 처리군 EXPLAIN 동등성 및 B1 QueryInterpretationCache 적중률은 미검증.
 
 package com.pgorm.lab.exp02;
 
@@ -61,7 +61,7 @@ public class Exp02DataAccessAbstractionService {
 	) {
 	}
 
-	/** V5 anti-strawman: static final singleton TupleTransformer (avoids lambda allocation & ensures QueryInterpretationCache 100% hit). */
+	/** V5 anti-strawman: static final singleton TupleTransformer (avoids per-call lambda allocation; QueryInterpretationCache hit rate unverified in Tier-0). */
 	private static final TupleTransformer<SinglePassRow> SINGLE_PASS_TRANSFORMER =
 		(tuple, aliases) -> new SinglePassRow(
 			(String) tuple[0],

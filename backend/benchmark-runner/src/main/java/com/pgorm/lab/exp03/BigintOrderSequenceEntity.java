@@ -8,9 +8,9 @@
 // updated_date: '2026-12-19'
 // ---
 // [왜] Hibernate 7 관용 SEQUENCE pooled-lo(INCREMENT BY 1024)가 JDBC 배치 삽입을 유지하면서 IDENTITY 대비 얼마나 빠른지 실증해야 한다.
-// [동작] seq_orders_bigint_pooled(INCREMENT BY 1024)를 사용해 1,024행당 1회 시퀀스 호출로 배치 삽입한다.
-// [확인] Exp03AndExp05IntegrationTest에서 TRUNCATE ... CONTINUE IDENTITY 안전성과 함께 검증한다.
-// [한계] RESTART IDENTITY를 쓰면 PooledLoOptimizer 메모리 캐시와 충돌(23505)하므로 반드시 CONTINUE IDENTITY를 강제한다.
+// [동작] seq_orders_bigint_pooled(INCREMENT BY 1024)와 application.yaml 전역 hibernate.id.optimizer.pooled.preferred=pooled-lo 설정을 사용한다.
+// [확인] Exp03AndExp05IntegrationTest에서 2회 총 600건(<1,024) TRUNCATE ... CONTINUE IDENTITY 무예외 커밋 스모크만 검증한다.
+// [한계] 0계층 스모크 규모(600건)가 allocationSize(1,024) 미만이어서 2회차 시퀀스 재할당·DB 행 수·pooled-lo 런타임 동작은 미검증.
 
 package com.pgorm.lab.exp03;
 
