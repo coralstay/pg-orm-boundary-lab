@@ -1,6 +1,6 @@
 {
   "entries": [],
-  "facts_sha256": "1e766cbbcbafe2daeba0d83107b5d8c1c90d42da32669109563f535e62b4e71a",
+  "facts_sha256": "d8a180a5d0ddfa0bcb2da6c17e76f2cd2ef788423ff97bce866bc6494bdcedaa",
   "repository": "coralstay/pg-orm-boundary-lab",
   "schema_version": 1
 }
