@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "repo": "pg-orm-boundary-lab",
+  "license": "Apache-2.0",
+  "created_date": "2026-12-24",
+  "updated_date": "2026-12-24",
+  "overview_title": "pg-orm-boundary-lab 기술 스택 · 공식 문서 · 표준·오픈소스 추적 허브",
+  "overview_description": "pg-orm-boundary-lab의 Java 25·Spring Boot·Hibernate 7·PostgreSQL 18 6축 영속성 경계 벤치마크 하네스, SQLFluff·V5 통계 엔진·$0 비용 가드·CI/보안 전 기술 스택 추적 지도",
+  "related_docs": [
+    {
+      "label": "ADR-0001 6축 영속성 경계 설계",
+      "path": "../adr/0001-six-axis-persistence-boundary-design.md"
+    },
+    {
+      "label": "6축 시나리오 · 무결성 검증 리포트",
+      "path": "../reports/VERIFICATION_REPORT.md"
+    },
+    {
+      "label": "운영 · 비용 중단 감사 (OPS_REPORT.md)",
+      "path": "../ops-reports/OPS_REPORT.md"
+    },
+    {
+      "label": "지속적 통합 · 실험 운영 가이드",
+      "path": "../operations/CICD_AND_EXPERIMENT_GUIDE.md"
+    }
+  ],
+  "domains": [
+    {
+      "id": "01-java-persistence-and-postgres",
+      "filename": "01-java-persistence-and-postgres.md",
+      "title": "01. Java 25 · Spring Boot · Hibernate 7 · PostgreSQL 18 백엔드 계층",
+      "summary": "Java 25, Spring Boot·Spring Data JPA/Hibernate 7, PostgreSQL 18 JDBC(42.7.15), Gradle 9.9.4 Kotlin DSL, Testcontainers·ArchUnit·JaCoCo 계층"
+    },
+    {
+      "id": "02-stats-sql-and-infra",
+      "filename": "02-stats-sql-and-infra.md",
+      "title": "02. V5 통계 엔진 · SQLFluff · Terraform $0 비용 가드 · Docker",
+      "summary": "Python 3.12+ 윌리엄스 균형 블록·통계 분석기, SQLFluff 원시 SQL 린터, Terraform 무상시자원($0.00/월) 가드레일, Docker 러너 이미지"
+    },
+    {
+      "id": "03-ci-security-and-docsync",
+      "filename": "03-ci-security-and-docsync.md",
+      "title": "03. 지속적 통합(CI) · 보안 스캔 · 문서 일관성",
+      "summary": "GitHub Actions Java/Gradle/Python 이중 잡 CI, Gitleaks·Trivy 보안 스캔, docsync v2.1·source-header 정합성 계층"
+    }
+  ],
+  "technologies": [
+    {
+      "id": "java-25-temurin",
+      "domain": "01-java-persistence-and-postgres",
+      "name": "Java 25 (Eclipse Temurin)",
+      "version": "JDK 25",
+      "category": "백엔드 언어 런타임",
+      "role": "6개 영속성 경계 비교 축(EXP-01~EXP-06) 벤치마크 러너 및 0계층 통합 스모크 실행 런타임",
+      "official_doc_root": "https://docs.oracle.com/en/java/javase/25/",
+      "source_kind": "open_source",
+      "oss_repo": "https://github.com/openjdk/jdk25u",
+      "oss_ref": "jdk-25+36",
+      "used_in": [
+        {
+          "path": "backend/build.gradle.kts",
+          "note": "Java 25 툴체인 고정 설정"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "note": "Temurin JDK 25 기반 backend-java25-batch 잡 실행"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "Java SE 25 Documentation",
+          "url": "https://docs.oracle.com/en/java/javase/25/",
+          "principle": "JVM 25 툴체인 고정으로 로컬·CI 바이트코드 일관성 유지"
+        }
+      ],
+      "oss_traces": []
+    },
+    {
+      "id": "spring-boot-jpa-hibernate",
+      "domain": "01-java-persistence-and-postgres",
+      "name": "Spring Boot · Spring Data JPA · Hibernate ORM",
+      "version": "Spring Boot Starter JDBC & Data JPA",
+      "category": "영속성 비교 대상 (ORM vs Raw JDBC)",
+      "role": "EXP-01~EXP-06에서 JPA/Hibernate 경로와 원시 JDBC/SQL 경로의 실행 계획·영속성 경계를 단일 변인으로 대조",
+      "official_doc_root": "https://docs.spring.io/spring-data/jpa/reference/",
+      "source_kind": "open_source",
+      "oss_repo": "https://github.com/spring-projects/spring-boot",
+      "oss_ref": "v3.4.1",
+      "used_in": [
+        {
+          "path": "backend/benchmark-runner/build.gradle.kts",
+          "note": "spring-boot-starter-jdbc 및 spring-boot-starter-data-jpa 의존성"
+        },
+        {
+          "path": "docs/adr/0001-six-axis-persistence-boundary-design.md",
+          "note": "JPA-First 대 Schema-First DB 6축 설계 결정 기록"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "Spring Data JPA Reference",
+          "url": "https://docs.spring.io/spring-data/jpa/reference/",
+          "principle": "엔티티 영속성 컨텍스트와 원시 JDBC 쿼리 경계 비교"
+        }
+      ],
+      "oss_traces": [
+        {
+          "label": "spring-projects/spring-boot v3.4.1 태그",
+          "url": "https://github.com/spring-projects/spring-boot/releases/tag/v3.4.1",
+          "note": "Spring Boot 기준 참조 릴리스"
+        }
+      ]
+    },
+    {
+      "id": "postgresql18-jdbc",
+      "domain": "01-java-persistence-and-postgres",
+      "name": "PostgreSQL 18 & PostgreSQL JDBC Driver",
+      "version": "PostgreSQL 18 · org.postgresql:postgresql:42.7.15",
+      "category": "관계형 데이터베이스 · 드라이버",
+      "role": "실제 PostgreSQL 18 엔진에서 원시 SQL EXPLAIN·배치 처리·트랜잭션 경계를 0계층 기능 스모크로 검증",
+      "official_doc_root": "https://www.postgresql.org/docs/18/",
+      "source_kind": "open_source",
+      "oss_repo": "https://github.com/pgjdbc/pgjdbc",
+      "oss_ref": "REL42.7.5",
+      "used_in": [
+        {
+          "path": "backend/benchmark-runner/build.gradle.kts",
+          "note": "PostgreSQL JDBC 드라이버 42.7.15 고정 선언"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "PostgreSQL 18 EXPLAIN & Query Planning",
+          "url": "https://www.postgresql.org/docs/18/using-explain.html",
+          "principle": "실제 실행 계획과 버퍼 통계를 기반으로 ORM 대 원시 SQL 차이 관측"
+        }
+      ],
+      "oss_traces": [
+        {
+          "label": "pgjdbc/pgjdbc REL42.7.5 태그",
+          "url": "https://github.com/pgjdbc/pgjdbc/releases/tag/REL42.7.5",
+          "note": "PostgreSQL JDBC 드라이버 공식 릴리스"
+        }
+      ]
+    },
+    {
+      "id": "gradle-kotlin-dsl",
+      "domain": "01-java-persistence-and-postgres",
+      "name": "Gradle (Kotlin DSL)",
+      "version": "Gradle 9.9.4 Wrapper",
+      "category": "멀티 모듈 빌드 자동화",
+      "role": "common-contract·benchmark-runner 멀티 모듈 빌드, check 및 bootJar 실행 자동화",
+      "official_doc_root": "https://docs.gradle.org/current/userguide/kotlin_dsl.html",
+      "source_kind": "open_source",
+      "oss_repo": "https://github.com/gradle/gradle",
+      "oss_ref": "v8.12.0",
+      "used_in": [
+        {
+          "path": "backend/build.gradle.kts",
+          "note": "루트 멀티 모듈 빌드 및 품질 게이트 정의"
+        },
+        {
+          "path": "backend/settings.gradle.kts",
+          "note": "common-contract·benchmark-runner 모듈 구성"
+        },
+        {
+          "path": "backend/gradlew",
+          "note": "고정 Gradle 래퍼 실행기"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "Gradle Kotlin DSL Primer",
+          "url": "https://docs.gradle.org/current/userguide/kotlin_dsl.html",
+          "principle": "타입 안전한 Kotlin DSL로 멀티 모듈 의존성과 검증 태스크 선언"
+        }
+      ],
+      "oss_traces": []
+    },
+    {
+      "id": "testcontainers-archunit-jacoco",
+      "domain": "01-java-persistence-and-postgres",
+      "name": "Testcontainers · ArchUnit · JaCoCo",
+      "version": "Testcontainers 1.21.4 · ArchUnit 1.5.1 · JaCoCo",
+      "category": "통합 테스트 · 아키텍처 · 커버리지",
+      "role": "실물 PostgreSQL 18 컨테이너 통합 검증, ArchUnit 계층 불변식 차단, JaCoCo 커버리지 리포트 생성",
+      "official_doc_root": "https://java.testcontainers.org/",
+      "source_kind": "open_source",
+      "oss_repo": "https://github.com/testcontainers/testcontainers-java",
+      "oss_ref": "1.20.4",
+      "used_in": [
+        {
+          "path": "backend/benchmark-runner/build.gradle.kts",
+          "note": "testcontainers postgresql 1.21.4 및 archunit-junit5 1.5.1 선언"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "note": "JUnit 및 JaCoCo 리포트 아티팩트 업로드"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "Testcontainers PostgreSQL Module",
+          "url": "https://java.testcontainers.org/modules/databases/postgres/",
+          "principle": "모의 DB 없이 실제 PostgreSQL 컨테이너에서 0계층 기능 스모크 실행"
+        },
+        {
+          "topic": "ArchUnit User Guide",
+          "url": "https://www.archunit.org/userguide/html/000_Index.html",
+          "principle": "벤치마크 모듈 간 계층 역전과 의존 누수를 테스트 단계에서 차단"
+        }
+      ],
+      "oss_traces": [
+        {
+          "label": "testcontainers/testcontainers-java 1.20.4 태그",
+          "url": "https://github.com/testcontainers/testcontainers-java/releases/tag/1.20.4",
+          "note": "Testcontainers Java 참조 태그"
+        }
+      ]
+    },
+    {
+      "id": "python-stats-engine",
+      "domain": "02-stats-sql-and-infra",
+      "name": "Python 3.12+ Statistical Analysis & Ops Scripts",
+      "version": "Python 3.12+ (표준 라이브러리)",
+      "category": "실험 설계 · 통계 분석 · 운영 점검",
+      "role": "윌리엄스 균형 블록 생성, V5 통계 추론 단위 테스트, 서울 리전 상시 자원 0건 라이브 조회 스크립트 실행",
+      "official_doc_root": "https://docs.python.org/3/library/statistics.html",
+      "source_kind": "open_source",
+      "oss_repo": "https://github.com/python/cpython",
+      "oss_ref": "v3.12.8",
+      "used_in": [
+        {
+          "path": "analysis/analyze_experiment.py",
+          "note": "윌리엄스 균형 블록 및 통계 추론 엔진"
+        },
+        {
+          "path": "analysis/test_analyze_experiment.py",
+          "note": "V5 통계 엔진 단위 테스트"
+        },
+        {
+          "path": "scripts/check_deploy_status.py",
+          "note": "서울 리전 상시 클라우드 자원 0건 검증 스크립트"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "Python Standard Library statistics & unittest",
+          "url": "https://docs.python.org/3/library/statistics.html",
+          "principle": "순서 효과를 통제하는 윌리엄스 설계 및 재현 가능한 통계 검증"
+        }
+      ],
+      "oss_traces": []
+    },
+    {
+      "id": "sqlfluff",
+      "domain": "02-stats-sql-and-infra",
+      "name": "SQLFluff (Raw SQL Linter)",
+      "version": "sqlfluff 4.3.0 (PostgreSQL dialect)",
+      "category": "SQL 정적 린터",
+      "role": "벤치마크용 원시 PostgreSQL SQL 쿼리 파일의 구문·스타일 일관성을 CI에서 자동 검사",
+      "official_doc_root": "https://docs.sqlfluff.com/en/stable/",
+      "source_kind": "open_source",
+      "oss_repo": "https://github.com/sqlfluff/sqlfluff",
+      "oss_ref": "3.3.0",
+      "used_in": [
+        {
+          "path": ".sqlfluff",
+          "note": "PostgreSQL 방언 및 SQL 린트 규칙 설정"
+        },
+        {
+          "path": "Makefile",
+          "note": "make sql-lint 타깃 정의"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "note": "CI SQLFluff 원시 SQL 검사 스텝"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "SQLFluff Rules & Dialects",
+          "url": "https://docs.sqlfluff.com/en/stable/reference/rules.html",
+          "principle": "PostgreSQL 원시 SQL 파일의 문법·표기 드리프트 정적 차단"
+        }
+      ],
+      "oss_traces": [
+        {
+          "label": "sqlfluff/sqlfluff 3.3.0 태그",
+          "url": "https://github.com/sqlfluff/sqlfluff/releases/tag/3.3.0",
+          "note": "SQLFluff 오픈소스 참조 릴리스"
+        }
+      ]
+    },
+    {
+      "id": "terraform-zero-cost-guard",
+      "domain": "02-stats-sql-and-infra",
+      "name": "Terraform & $0.00/mo Zero-Standing-Cost Guardrail",
+      "version": "Terraform (WIF · GCS Budget) · Python Guard",
+      "category": "클라우드 인프라 · 비용 통제",
+      "role": "상시 유료 리소스 생성을 정적으로 차단하고($0.00/월) 임시 벤치마크 VM 안전 경계를 코드로 검증",
+      "official_doc_root": "https://developer.hashicorp.com/terraform/docs",
+      "source_kind": "open_source",
+      "oss_repo": "https://github.com/hashicorp/terraform",
+      "oss_ref": "v1.10.3",
+      "used_in": [
+        {
+          "path": "infra/terraform/versions.tf",
+          "note": "Terraform 버전 및 공급자 제약 선언"
+        },
+        {
+          "path": "infra/terraform/storage_and_budget.tf",
+          "note": "예산 경보 및 스토리지 리소스 정의"
+        },
+        {
+          "path": "infra/terraform/check_cost_guardrails.py",
+          "note": "상시 비용 $0.00/월 정적 차단 가드레일"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "Terraform Configuration Language",
+          "url": "https://developer.hashicorp.com/terraform/language",
+          "principle": "선언적 HCL 구성에 오프라인 정적 비용 가드를 결합해 의도치 않은 과금 차단"
+        }
+      ],
+      "oss_traces": []
+    },
+    {
+      "id": "docker-runner",
+      "domain": "02-stats-sql-and-infra",
+      "name": "Docker (Benchmark Runner Container)",
+      "version": "Dockerfile",
+      "category": "컨테이너 패키징",
+      "role": "Java 25 benchmark-runner 실행 환경을 불변 컨테이너 이미지로 패키징",
+      "official_doc_root": "https://docs.docker.com/reference/dockerfile/",
+      "source_kind": "standard",
+      "used_in": [
+        {
+          "path": "backend/benchmark-runner/Dockerfile",
+          "note": "benchmark-runner 컨테이너 빌드 명세"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "Dockerfile Best Practices",
+          "url": "https://docs.docker.com/build/building/best-practices/",
+          "principle": "재현 가능한 최소 런타임 레이어 구성"
+        }
+      ],
+      "oss_traces": []
+    },
+    {
+      "id": "github-actions-ci",
+      "domain": "03-ci-security-and-docsync",
+      "name": "GitHub Actions (SQL/Python & Java/Gradle CI)",
+      "version": "ubuntu-24.04 · SHA-pinned Actions",
+      "category": "지속적 통합 파이프라인",
+      "role": "SQLFluff·통계/비용 가드 잡과 Java 25/Gradle/Testcontainers 0계층 통합 잡을 병렬 실행",
+      "official_doc_root": "https://docs.github.com/en/actions",
+      "source_kind": "open_source",
+      "oss_repo": "https://github.com/actions/setup-java",
+      "oss_ref": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+      "workflow_actions": [
+        "actions/checkout",
+        "actions/setup-python",
+        "actions/setup-java",
+        "gradle/actions/setup-gradle",
+        "actions/upload-artifact"
+      ],
+      "used_in": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "note": "sql-and-guards 및 backend-java25-batch 2잡 통합 CI"
+        },
+        {
+          "path": ".github/workflows/security.yml",
+          "note": "보안 스캔 워크플로"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "GitHub Actions Workflow Syntax",
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+          "principle": "병렬 잡 분리와 JUnit/JaCoCo 아티팩트 보존"
+        }
+      ],
+      "oss_traces": [
+        {
+          "label": "gradle/actions 고정 커밋 e8fca55a592a",
+          "url": "https://github.com/gradle/actions/tree/e8fca55a592a1b6a1217db26eec54c8faaf5aceb",
+          "note": "CI 고정 setup-gradle 커밋"
+        }
+      ]
+    },
+    {
+      "id": "gitleaks-trivy-docsync",
+      "domain": "03-ci-security-and-docsync",
+      "name": "Gitleaks · Trivy · docsync v2.1 · source-header",
+      "version": "gitleaks v3.0.0 · Trivy · docsync v2.1.0",
+      "category": "보안 감사 · 문서 일관성",
+      "role": "비밀 유출(Gitleaks), IaC/컨테이너 취약점(Trivy), 아카이브 모드 문서일치(docsync) 및 4절 주석(source-header) 검증",
+      "official_doc_root": "https://trivy.dev/latest/docs/",
+      "source_kind": "open_source",
+      "oss_repo": "https://github.com/aquasecurity/trivy",
+      "oss_ref": "v0.58.1",
+      "workflow_actions": [
+        "gitleaks/gitleaks-action",
+        "aquasecurity/trivy-action",
+        "coralstay/docsync/actions/check"
+      ],
+      "used_in": [
+        {
+          "path": ".github/workflows/security.yml",
+          "note": "Gitleaks 및 Trivy 보안 스캔 스텝"
+        },
+        {
+          "path": ".docsync.json",
+          "note": "verification_lab 아카이브 모드 문서 매트릭스 설정"
+        },
+        {
+          "path": ".source-header.json",
+          "note": "4절 주석 정적 검사 설정"
+        }
+      ],
+      "official_doc_topics": [
+        {
+          "topic": "Trivy Misconfiguration & Vulnerability Scan",
+          "url": "https://trivy.dev/latest/docs/",
+          "principle": "Terraform·Dockerfile 설정 오구성과 취약점 사전 차단"
+        }
+      ],
+      "oss_traces": [
+        {
+          "label": "coralstay/docsync 고정 커밋 72af3e402252",
+          "url": "https://github.com/coralstay/docsync/tree/72af3e40225236dafcda09ea668db8650ca8585f",
+          "note": "오프라인 문서일치 액션 고정 커밋"
+        }
+      ]
+    }
+  ]
+}

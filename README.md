@@ -5,7 +5,7 @@ authors: [coralstay]
 license: Apache-2.0
 status: draft
 created_date: '2026-12-18'
-updated_date: '2026-12-19'
+updated_date: '2026-12-24'
 ---
 
 # pg-orm-boundary-lab
@@ -13,7 +13,7 @@ updated_date: '2026-12-19'
 - **소개**: `Java 25` + `Spring Boot 4.2` + `Hibernate 7` + `PostgreSQL 18` 환경에서 데이터베이스와 객체-관계 매핑(`Object-Relational Mapping`)의 역할 경계를 6개 단일 독립 변인(`EXP-01`~`EXP-06`)으로 분리 비교하기 위해 설계·구현한 실험 아카이브 저장소(`V5`)입니다. 유료 클라우드 비용 부담으로 `1계층` 성능 실측을 공식 중단(`$0.00/월` 상시 과금 유지)하고 아카이브로 공개했습니다.
 - **실측 · 특징**: `0계층` 로컬 `PostgreSQL 18` 소규모 기능·동등성·우회 차단 스모크 `11/11`(`EXP-06`은 단일 테이블 부분 스모크), 합성 입력 통계 엔진 단위 검증 `7/7`, 파이프라인·가드 계약 검증 `6/6`, `SQLFluff`·`Gitleaks`·`Trivy` `0건`, 서울 리전 상시 자원 6종 `0건`을 확인했습니다. 반면 **`EXP-01`~`EXP-06`의 모든 `1계층` 성능·지연·처리량·메모리·선행 쓰기 로그·통계 추론 가설은 100% 미검증 상태**입니다.
 - **쇼케이스 · 실행**: `$0` 로컬 `0계층` 스모크 (`make check`, 성능 측정 용도 아님) · 윌리엄스 균형 블록 생성 (`analysis/analyze_experiment.py williams`) · 서울 리전 상시 자원 조회 (`make deploy-status`) · [운영·재현 가이드 (`CICD_AND_EXPERIMENT_GUIDE.md`)](docs/operations/CICD_AND_EXPERIMENT_GUIDE.md)
-- **설계 · 시나리오 문서**: [아키텍처 결정 기록 (`ADR-0001`)](docs/adr/0001-six-axis-persistence-boundary-design.md) · [6축 시나리오·무결성 리포트 (`VERIFICATION_REPORT.md`)](docs/reports/VERIFICATION_REPORT.md) · [지속적 통합·운영 가이드 (`CICD_AND_EXPERIMENT_GUIDE.md`)](docs/operations/CICD_AND_EXPERIMENT_GUIDE.md) · [전체 문서 (`docs/`)](docs/)
+- **설계 · 시나리오 문서**: [아키텍처 결정 기록 (`ADR-0001`)](docs/adr/0001-six-axis-persistence-boundary-design.md) · [6축 시나리오·무결성 리포트 (`VERIFICATION_REPORT.md`)](docs/reports/VERIFICATION_REPORT.md) · [지속적 통합·운영 가이드 (`CICD_AND_EXPERIMENT_GUIDE.md`)](docs/operations/CICD_AND_EXPERIMENT_GUIDE.md) · [전체 문서 (`docs/`)](docs/) · [기술 스택 11종 추적 허브](docs/tech-stack/README.md)
 - **실측 · 근거**: [표준 실측 메타 리포트 (`VERIFICATION.md`)](docs/docsync/VERIFICATION.md) · [클라우드 비용 중단·운영 감사 (`OPS_REPORT.md`)](docs/ops-reports/OPS_REPORT.md) · [구 리포트 아카이브 (`.legacy`)](docs/.legacy/README.md)
 
 [![문서일치](docs/badges/docsync.svg)](docs/docsync/VERIFICATION.md)
@@ -103,6 +103,7 @@ make docsync-check
 | **표준 실측 메타 리포트** | [`docs/docsync/VERIFICATION.md`](docs/docsync/VERIFICATION.md) | `docsync v2.1` 단일 사실 원장(`facts.v1.json`) 기반 표준 문서일치 메타 리포트 |
 | **구 리포트 아카이브** | [`docs/.legacy/README.md`](docs/.legacy/README.md) | `docsync` 전환 이전 구 리포트 읽기 전용 보존 색인 |
 | **전체 문서 디렉터리** | [`docs/`](docs/) | 설계 결정·무결성 리포트·운영 감사·지속적 통합 가이드·배지·사실 원장 전체 |
+| **기술 스택 추적 허브** | [`docs/tech-stack/README.md`](docs/tech-stack/README.md) | 11종 기술 스택·공식 문서·표준/오픈소스 추적 지도 |
 
 - 별도 참고 문헌 디렉터리(`references`)는 클라우드 비용 중단 아카이브 성격상 두지 않으며, 설계·감사 근거를 위 `ADR-0001`과 `VERIFICATION_REPORT.md` 본문에 직접 통합했습니다(`.docsync.json` `not_applicable` 명시).
 
